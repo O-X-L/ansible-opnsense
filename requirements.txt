@@ -1,2 +1,2 @@
 # pip requirements
-httpx
+httpx[http2]

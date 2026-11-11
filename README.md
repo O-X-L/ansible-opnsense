@@ -16,7 +16,7 @@
 The [httpx python-module](https://www.python-httpx.org/) or [requests python-module](https://requests.readthedocs.io/) is used for API communications!
 
 ```bash
-python3 -m pip install --upgrade httpx
+python3 -m pip install --upgrade 'httpx[http2]'
 # or
 python3 -m pip install --upgrade requests
 ```
