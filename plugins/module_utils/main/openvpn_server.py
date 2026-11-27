@@ -26,7 +26,7 @@ class Server(BaseModule):
     FIELDS_CHANGE = [
         'protocol', 'port', 'address', 'mode', 'log_level', 'keepalive_interval', 'keepalive_timeout',
         'certificate', 'ca', 'key', 'authentication', 'renegotiate_time', 'network_local', 'network_remote',
-        'options', 'mtu', 'fragment_size', 'mss_fix', 'server_ip4', 'server_ip6', 'max_connections',
+        'options', 'mtu', 'fragment_size', 'mss_fix', 'mss_fix_max', 'server_ip4', 'server_ip6', 'max_connections',
         'topology', 'crl', 'verify_client_cert', 'cert_depth', 'data_ciphers', 'data_cipher_fallback',
         'ocsp', 'auth_mode', 'auth_group', 'user_as_cn', 'user_cn_strict', 'auth_token_time', 'push_options',
         'redirect_gateway', 'route_metric', 'register_dns', 'domain', 'domain_list', 'dns_servers',
@@ -50,6 +50,7 @@ class Server(BaseModule):
         'mtu': 'tun_mtu',
         'fragment_size': 'fragment',
         'mss_fix': 'mssfix',
+        'mss_fix_max': 'mssfix_max',
         'key': 'tls_key',
         'server_ip4': 'server',
         'server_ip6': 'server_ipv6',
@@ -89,11 +90,12 @@ class Server(BaseModule):
             'data_cipher_fallback', 'auth_group', 'domain',
         ],
         'select_opt_list_idx': ['log_level', 'user_cn_strict'],
-        'int': ['fragment_size', 'mtu', 'route_metric', 'auth_token_time', 'auth_token_renewal'],
+        'int': ['fragment_size', 'mtu', 'mss_fix_max', 'route_metric', 'auth_token_time', 'auth_token_renewal'],
     }
     INT_VALIDATIONS = {
         'mtu': {'min': 60, 'max': 65535},
         'fragment_size': {'min': 0, 'max': 65528},
+        'mss_fix_max': {'min': 0, 'max': 65535},
         'route_metric': {'min': 0, 'max': 65535},
     }
     EXIST_ATTR = 'instance'
