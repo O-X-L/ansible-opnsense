@@ -163,6 +163,9 @@ class Session:
                 raw_response = self.s.get(
                     url=f"{self.s.base_url}/{call_url}",
                     timeout=self.s.default_timeout,
+                    # explicit per request: requests lets REQUESTS_CA_BUNDLE / CURL_CA_BUNDLE
+                    # override a session-level verify=False
+                    verify=self.s.verify,
                 )
 
             response = check_response(
@@ -216,6 +219,9 @@ class Session:
                     json=data,
                     headers=headers,
                     timeout=self.s.default_timeout,
+                    # explicit per request: requests lets REQUESTS_CA_BUNDLE / CURL_CA_BUNDLE
+                    # override a session-level verify=False
+                    verify=self.s.verify,
                 )
 
             response = check_response(
