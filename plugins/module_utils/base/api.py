@@ -1,3 +1,7 @@
+# keep annotations unevaluated: they reference httpx and requests, of which only
+# one has to be installed - evaluating them raises a NameError without httpx
+from __future__ import annotations
+
 from os import environ
 from socket import setdefaulttimeout
 
