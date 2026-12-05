@@ -90,7 +90,7 @@ jobs:
               {
                 name: 'Unit-tests',
                 include: [
-                  '**/*.pytest.py',
+                  '**/*_pytest.py',
                   '**/*_testdata.py',
                   'plugins/module_utils/test/**/*.py',
                 ],
@@ -121,7 +121,7 @@ jobs:
                   'plugins/module_utils/**/*.py',
                 ],
                 exclude: [
-                  '**/*.pytest.py',
+                  '**/*_pytest.py',
                   '**/*_testdata.py',
                   'plugins/module_utils/test/**',
                   'plugins/module_utils/inline_docs/**',
