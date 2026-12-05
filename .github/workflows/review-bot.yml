@@ -20,7 +20,7 @@ jobs:
       startsWith(github.event.comment.body, '/review')
 
     runs-on: ubuntu-latest
-    timeout-minutes: 5  # max runtime for a review (including setup)
+    timeout-minutes: 10  # max runtime for a review (including setup)
 
     steps:
       - name: Check commenter permissions
