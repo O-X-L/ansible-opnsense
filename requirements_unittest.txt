@@ -1,7 +1,7 @@
 ansible-core
 pytest
 pytest-ansible
-httpx
+httpx[http2]
 requests
 pytest-mock
 pytest-cov

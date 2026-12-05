@@ -21,7 +21,7 @@ The `httpx python-module <https://www.python-httpx.org/>`_ or `requests python-m
 
 .. code-block:: bash
 
-    python3 -m pip install --upgrade httpx
+    python3 -m pip install --upgrade 'httpx[http2]'
     # or
     python3 -m pip install --upgrade requests
 
