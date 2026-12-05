@@ -219,7 +219,7 @@ jobs:
             core.endGroup();
 
             // ------------------------------------------------------------
-            // 5. Build the Markdown table (Centered & Colored)
+            // 5. Build the Markdown table
             // ------------------------------------------------------------
             
             let table = '| Category | Files Changed | Lines Added | Lines Removed |\n';
