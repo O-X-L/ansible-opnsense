@@ -13,7 +13,7 @@ from ansible_collections.oxlorg.opnsense.plugins.module_utils.base.handler impor
 try:
     from ansible_collections.oxlorg.opnsense.plugins.module_utils.base.wrapper import module_wrapper
     from ansible_collections.oxlorg.opnsense.plugins.module_utils.defaults.rule import \
-        RULE_MOD_ARGS, RULE_MOD_ARG_ALIASES, RULE_DEFAULTS
+        RULE_MOD_ARGS, RULE_MOD_ARG_ALIASES
     from ansible_collections.oxlorg.opnsense.plugins.module_utils.defaults.main import \
         OPN_MOD_ARGS, STATE_MOD_ARG, RELOAD_MOD_ARG
     from ansible_collections.oxlorg.opnsense.plugins.module_utils.main.nat_destination import DNat
