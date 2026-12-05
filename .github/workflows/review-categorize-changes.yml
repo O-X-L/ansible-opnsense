@@ -68,11 +68,11 @@ jobs:
         uses: actions/github-script@v7
         with:
           script: |
-            const prNumber = context.issue.number;   // PR number = issue number for PRs
+            const prNumber = context.issue.number;
             const { owner, repo } = context.repo;
 
             // ------------------------------------------------------------
-            // 1. Fetch ALL changed files (pagination is handled by github.paginate)
+            // 1. Fetch ALL changed files (pagination handled by github.paginate)
             // ------------------------------------------------------------
             const files = await github.paginate(github.rest.pulls.listFiles, {
               owner,
@@ -82,99 +82,156 @@ jobs:
             });
 
             // ------------------------------------------------------------
-            // 2. Define the categories.
-            //    Order matters: the first matching pattern wins.
-            //    The ordering below encodes the "without ..." clauses
-            //    of the original rules.
+            // 2. Category definitions: simple glob includes + excludes.
+            //    A file matches a category iff it matches >= 1 include
+            //    AND matches 0 excludes. First matching category wins.
             // ------------------------------------------------------------
             const categories = [
               {
                 name: 'Unit-tests',
-                // "**/*.pytest.py"
-                //   OR "**/*_testdata.py"
-                //   OR "plugins/module_utils/test/**.py"
-                pattern: /(\.pytest\.py$)|(_testdata\.py$)|(^plugins\/module_utils\/test\/.*\.py$)/
+                include: [
+                  '**/*.pytest.py',
+                  '**/*_testdata.py',
+                  'plugins/module_utils/test/**/*.py',
+                ],
+                exclude: [],
               },
               {
                 name: 'Integration-tests',
-                // "tests/*.yml"   (also accepts .yaml — tighten to "\.yml$" if needed)
-                pattern: /^tests\/.*\.ya?ml$/
+                include: ['tests/*.yml', 'tests/*.yaml'],
+                exclude: [],
               },
               {
                 name: 'Docs',
-                // "docs/**"  OR  "plugins/module_utils/inline_docs/*.py"
-                pattern: /(^docs\/)|(^plugins\/module_utils\/inline_docs\/.*\.py$)/
+                include: [
+                  'docs/**',
+                  'plugins/module_utils/inline_docs/*.py',
+                ],
+                exclude: [],
               },
               {
                 name: 'Core',
-                // "plugins/module_utils/base/*.py"
-                //   (unit-tests already matched above; no further exclusion needed)
-                pattern: /^plugins\/module_utils\/base\/.*\.py$/
+                include: ['plugins/module_utils/base/*.py'],
+                exclude: [],
               },
               {
                 name: 'Modules',
-                // "plugins/modules/*.py"  OR  "plugins/module_utils/**.py"
-                //   excluding unit-tests, testdata and inline-docs
-                //   (unit-tests & inline-docs already matched above,
-                //    *_testdata.py and testdata/ dirs are excluded
-                //    here via negative lookaheads)
-                pattern: /(^plugins\/modules\/.*\.py$)|(^plugins\/module_utils\/(?!testdata\/)(?!.*\/testdata\/)(?!.*_testdata\.py$).*\.py$)/
+                include: [
+                  'plugins/modules/*.py',
+                  'plugins/module_utils/**/*.py',
+                ],
+                exclude: [
+                  '**/*.pytest.py',
+                  '**/*_testdata.py',
+                  'plugins/module_utils/test/**',
+                  'plugins/module_utils/inline_docs/**',
+                  '**/testdata/**',
+                ],
               },
               {
                 name: 'Other',
-                // Catch-all: anything that didn't match a category above.
-                pattern: /./
-              }
+                include: ['**'],
+                exclude: [],
+              },
             ];
 
             // ------------------------------------------------------------
-            // 3. Aggregate file counts and line changes per category
+            // 3. Tiny glob -> RegExp converter (supports *, **, ?)
+            //    '**/'  => zero or more directory segments
+            //    '**'   => anything (incl. '/')
+            //    '*'    => anything except '/'
+            //    '?'    => a single character except '/'
+            // ------------------------------------------------------------
+            function globToRegExp(glob) {
+              let re = '';
+              let i = 0;
+              while (i < glob.length) {
+                const c = glob[i];
+                if (c === '*') {
+                  if (glob[i + 1] === '*') {
+                    if (glob[i + 2] === '/') {        // "**/"
+                      re += '(?:.*/)?';
+                      i += 3;
+                    } else {                          // "**"
+                      re += '.*';
+                      i += 2;
+                    }
+                  } else {                            // "*"
+                    re += '[^/]*';
+                    i += 1;
+                  }
+                } else if (c === '?') {
+                  re += '[^/]';
+                  i += 1;
+                } else if ('\\^$.|+()[]{}'.includes(c)) {
+                  re += '\\' + c;
+                  i += 1;
+                } else {
+                  re += c;
+                  i += 1;
+                }
+              }
+              return new RegExp('^' + re + '$');
+            }
+
+            // Precompile once for performance
+            const compiled = categories.map(c => ({
+              name: c.name,
+              include: c.include.map(globToRegExp),
+              exclude: c.exclude.map(globToRegExp),
+            }));
+
+            function categorize(filename) {
+              for (const cat of compiled) {
+                const included = cat.include.some(r => r.test(filename));
+                if (!included) continue;
+                const excluded = cat.exclude.some(r => r.test(filename));
+                if (excluded) continue;
+                return cat.name;
+              }
+              return 'Other';
+            }
+
+            // ------------------------------------------------------------
+            // 4. Aggregate per category
             // ------------------------------------------------------------
             const stats = {};
             for (const cat of categories) {
               stats[cat.name] = { files: 0, additions: 0, deletions: 0 };
             }
 
+            core.startGroup('File → Category mapping');
             for (const file of files) {
-              const filename = file.filename;
-              let matched = 'Other';   // fallback
-
-              for (const cat of categories) {
-                if (cat.pattern.test(filename)) {
-                  matched = cat.name;
-                  break;
-                }
-              }
-
-              stats[matched].files     += 1;
-              stats[matched].additions += file.additions;
-              stats[matched].deletions += file.deletions;
+              const cat = categorize(file.filename);
+              core.info(`${cat.padEnd(18)} ${file.filename}`);
+              stats[cat].files     += 1;
+              stats[cat].additions += file.additions;
+              stats[cat].deletions += file.deletions;
             }
+            core.endGroup();
 
             // ------------------------------------------------------------
-            // 4. Build the Markdown table
+            // 5. Build the Markdown table
             // ------------------------------------------------------------
             let table = '| Category | Files Changed | Lines Added | Lines Removed |\n';
             table   += '|----------|---------------|-------------|---------------|\n';
 
             for (const cat of categories) {
               const s = stats[cat.name];
-              // Skip categories that have no files
               if (s.files > 0) {
                 table += `| ${cat.name} | ${s.files} | +${s.additions} | -${s.deletions} |\n`;
               }
             }
 
-            // Add a total row
             const totalFiles     = files.length;
             const totalAdditions = files.reduce((sum, f) => sum + f.additions, 0);
             const totalDeletions = files.reduce((sum, f) => sum + f.deletions, 0);
             table += `| **Total** | **${totalFiles}** | **+${totalAdditions}** | **-${totalDeletions}** |\n`;
 
             // ------------------------------------------------------------
-            // 5. Post the table as a new comment on the PR
+            // 6. Post the table as a new comment on the PR
             // ------------------------------------------------------------
-            const body = `## PR Change Summary\n\n${table}\n*Generated by /change-summary*`;
+            const body = `## PR Change Summary\n\n${table}\n*Generated by /review-table*`;
 
             await github.rest.issues.createComment({
               owner,
