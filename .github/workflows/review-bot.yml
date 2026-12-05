@@ -14,7 +14,7 @@ permissions:
   pull-requests: write
 
 jobs:
-  pr_agent_review:
+  pr_review_bot:
     if: |
       github.event.issue.pull_request != null &&
       startsWith(github.event.comment.body, '/review')
