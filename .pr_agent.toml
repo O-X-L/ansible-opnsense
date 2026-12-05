@@ -8,13 +8,7 @@ restricted_mode = true
 
 [pr_reviewer]
 extra_instructions = """
-You only have max 8 minutes for a review! Be sure to be quick and post your findings before getting terminated! ;
-Add an overview-table for the changed (+/-) lines-of-code - separate these categories:
-1. Unit-tests ("**/*.pytest.py" & "plugins/module_utils/test/**.py")
-2. Integration-tests ("tests/*.yml")
-3. Core ("plugins/module_utils/base/*.py" & without unit-tests)
-4. Modules ("plugins/modules/*.py" & "plugins/module_utils/**.py" & without unit-tests & testdata & inline-docs)
-5. Docs ("docs/**" & "plugins/module_utils/inline_docs/*.py")
-Ensure the changes follow the style and guidelines of the existing codebase. See also: docs/source/usage/4_develop.rst;
-Always answer as briefly as possible. No introductory phrases. No unnecessary explanation.
+* You only have max 8 minutes for a review! Be sure to be quick and post your findings before getting terminated!
+* Ensure the changes follow the style and guidelines of the existing codebase. See also: docs/source/usage/4_develop.rst
+* Always answer as briefly as possible. No introductory phrases. No unnecessary explanation.
 """
