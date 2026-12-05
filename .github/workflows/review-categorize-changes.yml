@@ -91,21 +91,23 @@ jobs:
             // ------------------------------------------------------------
             const categories = [
               {
-                name: 'Unit-tests',
+                name: '🦾 Unit-Tests',
                 include: [
                   '**/*_pytest.py',
                   '**/*_testdata.py',
-                  'plugins/module_utils/test/**/*.py',
+                  'plugins/module_utils/test/**',
                 ],
                 exclude: [],
               },
               {
-                name: 'Integration-tests',
-                include: ['tests/*.yml', 'tests/*.yaml'],
+                name: '🤖 Integration-Tests',
+                include: [
+                  'tests/**',
+                ],
                 exclude: [],
               },
               {
-                name: 'Docs',
+                name: '📘 Documentation',
                 include: [
                   'docs/**',
                   'plugins/module_utils/inline_docs/*.py',
@@ -113,12 +115,16 @@ jobs:
                 exclude: [],
               },
               {
-                name: 'Core',
-                include: ['plugins/module_utils/base/*.py'],
-                exclude: [],
+                name: '⚙️ Core',
+                include: [
+                  'plugins/module_utils/base/*.py',
+                ],
+                exclude: [
+                  '**/*_pytest.py',
+                ],
               },
               {
-                name: 'Modules',
+                name: '🔄 Modules',
                 include: [
                   'plugins/modules/*.py',
                   'plugins/module_utils/**/*.py',
@@ -128,11 +134,10 @@ jobs:
                   '**/*_testdata.py',
                   'plugins/module_utils/test/**',
                   'plugins/module_utils/inline_docs/**',
-                  '**/testdata/**',
                 ],
               },
               {
-                name: 'Other',
+                name: '🗂️ Other',
                 include: ['**'],
                 exclude: [],
               },
@@ -214,22 +219,32 @@ jobs:
             core.endGroup();
 
             // ------------------------------------------------------------
-            // 5. Build the Markdown table
+            // 5. Build the Markdown table (Centered & Colored)
             // ------------------------------------------------------------
+            
             let table = '| Category | Files Changed | Lines Added | Lines Removed |\n';
-            table   += '|----------|---------------|-------------|---------------|\n';
+            table   += '|:---|:---:|:---:|:---:|\n';
 
             for (const cat of categories) {
               const s = stats[cat.name];
               if (s.files > 0) {
-                table += `| ${cat.name} | ${s.files} | +${s.additions} | -${s.deletions} |\n`;
+                // Use MathJax for coloring. Escape backslashes for JS strings.
+                const addStr = s.additions > 0 ? `\\(\\color{green}{+${s.additions}}\\)` : '0';
+                const delStr = s.deletions > 0 ? `\\(\\color{red}{-${s.deletions}}\\)` : '0';
+                
+                table += `| ${cat.name} | ${s.files} | ${addStr} | ${delStr} |\n`;
               }
             }
 
             const totalFiles     = files.length;
             const totalAdditions = files.reduce((sum, f) => sum + f.additions, 0);
             const totalDeletions = files.reduce((sum, f) => sum + f.deletions, 0);
-            table += `| **Total** | **${totalFiles}** | **+${totalAdditions}** | **-${totalDeletions}** |\n`;
+
+            // Make the totals bold inside the MathJax using \mathbf{}
+            const totalAddStr = totalAdditions > 0 ? `\\(\\color{green}{\\mathbf{+${totalAdditions}}}\\)` : '0';
+            const totalDelStr = totalDeletions > 0 ? `\\(\\color{red}{\\mathbf{-${totalDeletions}}}\\)` : '0';
+            
+            table += `| **Total** | **${totalFiles}** | ${totalAddStr} | ${totalDelStr} |\n`;
 
             // ------------------------------------------------------------
             // 6. Post the table as a new comment on the PR
