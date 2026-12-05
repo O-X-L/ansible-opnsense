@@ -1,3 +1,7 @@
+# keep annotations unevaluated: they reference httpx and requests, of which only
+# one has to be installed - evaluating them raises a NameError without httpx
+from __future__ import annotations
+
 import ssl
 from os import environ
 from socket import setdefaulttimeout
@@ -173,9 +177,10 @@ class Session:
 
             else:
                 # HTTP_CLIENT_BACKEND_REQUESTS
-                raw_response = self.s.get(
+                raw_response = self.s.get(  # pylint: disable=unexpected-keyword-arg
                     url=f"{self.s.base_url}/{call_url}",
                     timeout=self.s.default_timeout,
+                    verify=self.s.verify,
                 )
 
             response = check_response(
@@ -224,11 +229,12 @@ class Session:
 
             else:
                 # HTTP_CLIENT_BACKEND_REQUESTS
-                raw_response = self.s.post(
+                raw_response = self.s.post(    # pylint: disable=unexpected-keyword-arg
                     url=f"{self.s.base_url}/{call_url}",
                     json=data,
                     headers=headers,
                     timeout=self.s.default_timeout,
+                    verify=self.s.verify,
                 )
 
             response = check_response(

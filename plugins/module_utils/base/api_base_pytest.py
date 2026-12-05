@@ -197,4 +197,4 @@ def test_session_request_routing(mocker, http_client):
 
     else:
         full_url = f"{session.s.base_url}/{call_url}"
-        mock_get.assert_called_once_with(url=full_url, timeout=session.s.default_timeout)
+        mock_get.assert_called_once_with(url=full_url, timeout=session.s.default_timeout, verify=session.s.verify)
