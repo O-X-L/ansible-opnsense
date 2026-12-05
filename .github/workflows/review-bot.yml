@@ -14,13 +14,13 @@ permissions:
   pull-requests: write
 
 jobs:
-  pr_agent_review:
+  pr_review_bot:
     if: |
       github.event.issue.pull_request != null &&
       startsWith(github.event.comment.body, '/review')
 
     runs-on: ubuntu-latest
-    timeout-minutes: 5  # max runtime for a review (including setup)
+    timeout-minutes: 10  # max runtime for a review (including setup)
 
     steps:
       - name: Check commenter permissions
