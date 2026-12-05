@@ -1,0 +1,75 @@
+---
+
+# NOTE: can only be triggered by maintainers because of API-costs
+
+name: PR Review Bot
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+jobs:
+  pr_agent_review:
+    if: |
+      github.event.issue.pull_request != null &&
+      startsWith(github.event.comment.body, '/review')
+
+    runs-on: ubuntu-latest
+    timeout-minutes: 5  # max runtime for a review (including setup)
+
+    steps:
+      - name: Check commenter permissions
+        id: perm
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const commenter = context.actor;
+            const allowedLevels = ['admin', 'write'];
+            try {
+              const { data: perm } = await github.rest.repos.getCollaboratorPermissionLevel({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                username: commenter,
+              });
+              const isAllowed = allowedLevels.includes(perm.permission);
+              core.info(`@${commenter} permission: ${perm.permission} → allowed: ${isAllowed}`);
+              core.setOutput('allowed', isAllowed);
+            } catch (error) {
+              core.setFailed(`Failed to fetch permissions: ${error.message}`);
+            }
+
+      - name: Add comment-feedback emoji => permitted to trigger review-bot
+        if: steps.perm.outputs.allowed == 'true'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.reactions.createForIssueComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              comment_id: context.payload.comment.id,
+              content: '+1'
+            });
+
+      - name: Add comment-feedback emoji => NOT permitted to trigger review-bot
+        if: steps.perm.outputs.allowed == 'false'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.reactions.createForIssueComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              comment_id: context.payload.comment.id,
+              content: '-1'
+            });
+
+      - name: Run PR-Agent
+        if: steps.perm.outputs.allowed == 'true'
+        uses: the-pr-agent/pr-agent@e34269a5faca6de7c5ef29b0a8eee417ee3019d0  # (pinned to v0.51.0)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DEEPSEEK_API_KEY: ${{ secrets.PR_REVIEW_BOT_DEEPSEEK_API_KEY }}
