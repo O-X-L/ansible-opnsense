@@ -228,9 +228,9 @@ jobs:
             for (const cat of categories) {
               const s = stats[cat.name];
               if (s.files > 0) {
-                // Use MathJax for coloring. Escape backslashes for JS strings.
-                const addStr = s.additions > 0 ? `\\(\\color{green}{+${s.additions}}\\)` : '0';
-                const delStr = s.deletions > 0 ? `\\(\\color{red}{-${s.deletions}}\\)` : '0';
+                // Use double dollar signs for GitHub MathJax support
+                const addStr = s.additions > 0 ? `$${\\color{green}{+${s.additions}}}$$` : '0';
+                const delStr = s.deletions > 0 ? `$${\\color{red}{-${s.deletions}}}$$` : '0';
                 
                 table += `| ${cat.name} | ${s.files} | ${addStr} | ${delStr} |\n`;
               }
@@ -240,9 +240,8 @@ jobs:
             const totalAdditions = files.reduce((sum, f) => sum + f.additions, 0);
             const totalDeletions = files.reduce((sum, f) => sum + f.deletions, 0);
 
-            // Make the totals bold inside the MathJax using \mathbf{}
-            const totalAddStr = totalAdditions > 0 ? `\\(\\color{green}{\\mathbf{+${totalAdditions}}}\\)` : '0';
-            const totalDelStr = totalDeletions > 0 ? `\\(\\color{red}{\\mathbf{-${totalDeletions}}}\\)` : '0';
+            const totalAddStr = totalAdditions > 0 ? `$${\\color{green}{+${totalAdditions}}}$$` : '0';
+            const totalDelStr = totalDeletions > 0 ? `$${\\color{red}{-${totalDeletions}}}$$` : '0';
             
             table += `| **Total** | **${totalFiles}** | ${totalAddStr} | ${totalDelStr} |\n`;
 
