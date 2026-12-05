@@ -62,6 +62,7 @@
       oxlorg.opnsense.destination_nat:
         description: 'ANSIBLE_TEST_1_1'
         interface: ['lan']
+        ip_protocol: 'inet'
         protocol: 'TCP'
         destination_net: '192.168.0.1'
         destination_port: '8080'
@@ -76,6 +77,7 @@
       oxlorg.opnsense.destination_nat:
         description: 'ANSIBLE_TEST_1_1'
         interface: ['lan']
+        ip_protocol: 'inet'
         protocol: 'TCP'
         destination_net: '192.168.0.1'
         destination_port: '8080'
@@ -92,6 +94,7 @@
       oxlorg.opnsense.dnat:
         description: 'ANSIBLE_TEST_1_1'
         interface: ['lan']
+        ip_protocol: 'inet'
         protocol: 'TCP'
         destination_net: '192.168.0.1'
         destination_port: '8080'
@@ -108,6 +111,7 @@
       oxlorg.opnsense.destination_nat:
         description: 'ANSIBLE_TEST_1_1'
         interface: ['lan']
+        ip_protocol: 'inet'
         protocol: 'TCP'
         destination_net: '192.168.0.1'
         destination_port: '8080'
@@ -119,10 +123,11 @@
         not opn4.changed
       when: not ansible_check_mode
 
-    - name: Adding 2 - with source-restriction, no_port_forward and associated_rule
+    - name: Adding 2 - with source-restriction, no_port_forward, associated_rule and ip_protocol 'any'
       oxlorg.opnsense.destination_nat:
         description: 'ANSIBLE_TEST_1_2'
-        interface: ['wan']
+        interface: ['opt1']
+        ip_protocol: 'any'
         protocol: 'TCP'
         source_invert: true
         source_net: 'bogons'
@@ -141,7 +146,8 @@
     - name: Adding 2 - nothing changed
       oxlorg.opnsense.destination_nat:
         description: 'ANSIBLE_TEST_1_2'
-        interface: ['wan']
+        interface: ['opt1']
+        ip_protocol: 'any'
         protocol: 'TCP'
         source_invert: true
         source_net: 'bogons'
