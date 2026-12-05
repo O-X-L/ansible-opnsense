@@ -15,8 +15,11 @@ jobs:
   pr_change_categorization:
     if: |
       github.event.issue.pull_request &&
-      contains(github.event.comment.body, '/change-summary')
+      contains(github.event.comment.body, '/change-summary') &&
+      github.event.sender.type != 'Bot'
+
     runs-on: ubuntu-latest
+    timeout-minutes: 1
 
     steps:
       - name: Check commenter permissions
@@ -39,7 +42,7 @@ jobs:
               core.setFailed(`Failed to fetch permissions: ${error.message}`);
             }
 
-      - name: Add comment-feedback emoji => permitted to trigger review-bot
+      - name: Add comment-feedback emoji => permitted to trigger change-summary
         if: steps.perm.outputs.allowed == 'true'
         uses: actions/github-script@v7
         with:
@@ -51,7 +54,7 @@ jobs:
               content: '+1'
             });
 
-      - name: Add comment-feedback emoji => NOT permitted to trigger review-bot
+      - name: Add comment-feedback emoji => NOT permitted to trigger change-summary
         if: steps.perm.outputs.allowed == 'false'
         uses: actions/github-script@v7
         with:
@@ -88,21 +91,23 @@ jobs:
             // ------------------------------------------------------------
             const categories = [
               {
-                name: 'Unit-tests',
+                name: '🦾 Unit-Tests',
                 include: [
                   '**/*_pytest.py',
                   '**/*_testdata.py',
-                  'plugins/module_utils/test/**/*.py',
+                  'plugins/module_utils/test/**',
                 ],
                 exclude: [],
               },
               {
-                name: 'Integration-tests',
-                include: ['tests/*.yml', 'tests/*.yaml'],
+                name: '🤖 Integration-Tests',
+                include: [
+                  'tests/**',
+                ],
                 exclude: [],
               },
               {
-                name: 'Docs',
+                name: '📘 Documentation',
                 include: [
                   'docs/**',
                   'plugins/module_utils/inline_docs/*.py',
@@ -110,12 +115,16 @@ jobs:
                 exclude: [],
               },
               {
-                name: 'Core',
-                include: ['plugins/module_utils/base/*.py'],
-                exclude: [],
+                name: '⚙️ Core',
+                include: [
+                  'plugins/module_utils/base/*.py',
+                ],
+                exclude: [
+                  '**/*_pytest.py',
+                ],
               },
               {
-                name: 'Modules',
+                name: '🔄 Modules',
                 include: [
                   'plugins/modules/*.py',
                   'plugins/module_utils/**/*.py',
@@ -125,11 +134,10 @@ jobs:
                   '**/*_testdata.py',
                   'plugins/module_utils/test/**',
                   'plugins/module_utils/inline_docs/**',
-                  '**/testdata/**',
                 ],
               },
               {
-                name: 'Other',
+                name: '🗂️ Other',
                 include: ['**'],
                 exclude: [],
               },
@@ -213,25 +221,35 @@ jobs:
             // ------------------------------------------------------------
             // 5. Build the Markdown table
             // ------------------------------------------------------------
+            
             let table = '| Category | Files Changed | Lines Added | Lines Removed |\n';
-            table   += '|----------|---------------|-------------|---------------|\n';
+            table   += '|:---|:---:|:---:|:---:|\n';
 
             for (const cat of categories) {
               const s = stats[cat.name];
               if (s.files > 0) {
-                table += `| ${cat.name} | ${s.files} | +${s.additions} | -${s.deletions} |\n`;
+                // Use MathJax for coloring. Escape backslashes for JS strings.
+                const addStr = s.additions > 0 ? `\\(\\color{green}{+${s.additions}}\\)` : '0';
+                const delStr = s.deletions > 0 ? `\\(\\color{red}{-${s.deletions}}\\)` : '0';
+                
+                table += `| ${cat.name} | ${s.files} | ${addStr} | ${delStr} |\n`;
               }
             }
 
             const totalFiles     = files.length;
             const totalAdditions = files.reduce((sum, f) => sum + f.additions, 0);
             const totalDeletions = files.reduce((sum, f) => sum + f.deletions, 0);
-            table += `| **Total** | **${totalFiles}** | **+${totalAdditions}** | **-${totalDeletions}** |\n`;
+
+            // Make the totals bold inside the MathJax using \mathbf{}
+            const totalAddStr = totalAdditions > 0 ? `\\(\\color{green}{\\mathbf{+${totalAdditions}}}\\)` : '0';
+            const totalDelStr = totalDeletions > 0 ? `\\(\\color{red}{\\mathbf{-${totalDeletions}}}\\)` : '0';
+            
+            table += `| **Total** | **${totalFiles}** | ${totalAddStr} | ${totalDelStr} |\n`;
 
             // ------------------------------------------------------------
             // 6. Post the table as a new comment on the PR
             // ------------------------------------------------------------
-            const body = `## PR Change Summary\n\n${table}\n*Generated by /review-table*`;
+            const body = `## PR Change Summary\n\n${table}\n*Generated by /change-summary*`;
 
             await github.rest.issues.createComment({
               owner,
