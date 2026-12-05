@@ -18,7 +18,7 @@ Cookies 🍪
 
 * **sec_\***
 
-  The cookie with the prefix "sec\_" is used to detect abuse by bots
+  The cookie with the prefix "sec\\_" is used to detect abuse by bots
 
 * **srv**
 
