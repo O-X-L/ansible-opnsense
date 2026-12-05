@@ -1,4 +1,4 @@
 jmespath
-httpx
+httpx[http2]
 requests
 ansible-core
