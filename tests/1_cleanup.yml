@@ -325,8 +325,9 @@
         - 'ANSIBLE_TEST_1_1'
         - 'ANSIBLE_TEST_1_2'
         - 'ANSIBLE_TEST_1_3'
+        - 'ANSIBLE_TEST_1_4'
 
-    - name: Cleanup Categories - search
+    - name: Cleanup Categories - search  # NOTE: have no dedicated module yet
       oxlorg.opnsense.raw:
         module: 'firewall'
         controller: 'category'
@@ -336,7 +337,7 @@
       register: opn_cats
       check_mode: false
 
-    - name: Cleanup Categories
+    - name: Cleanup Categories  # NOTE: have no dedicated module yet
       oxlorg.opnsense.raw:
         module: 'firewall'
         controller: 'category'
