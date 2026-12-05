@@ -90,8 +90,10 @@ jobs:
             const categories = [
               {
                 name: 'Unit-tests',
-                // "**/*.pytest.py"  OR  "plugins/module_utils/test/**.py"
-                pattern: /(\.pytest\.py$)|(^plugins\/module_utils\/test\/.*\.py$)/
+                // "**/*.pytest.py"
+                //   OR "**/*_testdata.py"
+                //   OR "plugins/module_utils/test/**.py"
+                pattern: /(\.pytest\.py$)|(_testdata\.py$)|(^plugins\/module_utils\/test\/.*\.py$)/
               },
               {
                 name: 'Integration-tests',
@@ -114,8 +116,9 @@ jobs:
                 // "plugins/modules/*.py"  OR  "plugins/module_utils/**.py"
                 //   excluding unit-tests, testdata and inline-docs
                 //   (unit-tests & inline-docs already matched above,
-                //    testdata is excluded here via negative lookaheads)
-                pattern: /(^plugins\/modules\/.*\.py$)|(^plugins\/module_utils\/(?!testdata\/)(?!.*\/testdata\/).*\.py$)/
+                //    *_testdata.py and testdata/ dirs are excluded
+                //    here via negative lookaheads)
+                pattern: /(^plugins\/modules\/.*\.py$)|(^plugins\/module_utils\/(?!testdata\/)(?!.*\/testdata\/)(?!.*_testdata\.py$).*\.py$)/
               },
               {
                 name: 'Other',
