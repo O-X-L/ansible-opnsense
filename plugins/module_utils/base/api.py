@@ -2,6 +2,7 @@
 # one has to be installed - evaluating them raises a NameError without httpx
 from __future__ import annotations
 
+import ssl
 from os import environ
 from socket import setdefaulttimeout
 
@@ -27,6 +28,20 @@ from ansible_collections.oxlorg.opnsense.plugins.module_utils.helper.api import 
     check_host, check_response, get_params_path, debug_api, check_or_load_credentials, api_pretty_exception, \
     ssl_verification_lib_httpx, ssl_verification_lib_requests
 from ansible_collections.oxlorg.opnsense.plugins.module_utils.helper.validate import is_ip6
+
+# OPNsense >= 26.7 serves corrupted HTTP/1.1 chunked responses, while the
+# httpcore transport offers http/1.1 before h2 in ALPN. Reorder the offered
+# protocols so h2 is preferred and clients negotiate the working protocol.
+_ssl_set_alpn = ssl.SSLContext.set_alpn_protocols
+
+
+def _set_alpn_h2_first(self, protocols):
+    if 'h2' in protocols:
+        protocols = ['h2'] + [p for p in protocols if p != 'h2']
+    return _ssl_set_alpn(self, protocols)
+
+
+ssl.SSLContext.set_alpn_protocols = _set_alpn_h2_first
 
 DEFAULT_TIMEOUT = 20.0
 
@@ -121,10 +136,12 @@ class Session:
             base_url=base_url,
             auth=(api_key, api_secret),
             timeout=httpx.Timeout(timeout=timeout, connect=2.0),
+            http2=True,
             transport=httpx.HTTPTransport(
                 verify=ssl_verification_lib_httpx(module=self.m),
                 retries=self.m.params['api_retries'],
                 proxy=proxy,
+                http2=True,
             ),
             headers={'User-Agent': 'Ansible'}
         )
