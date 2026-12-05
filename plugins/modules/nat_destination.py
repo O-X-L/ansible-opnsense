@@ -30,11 +30,10 @@ def run_module():
     shared_rule_args = {
         'sequence': RULE_MOD_ARGS['sequence'],
         'interface': RULE_MOD_ARGS['interface'],
-        # unlike filter-rules, the DNat-model has no required ip-protocol: an empty value means 'any' ('*' in the WebUI)
         'ip_protocol': dict(
-            type='str', required=False, choices=['', 'inet', 'inet6', 'inet46'],
-            default=RULE_DEFAULTS['ip_protocol'], aliases=RULE_MOD_ARG_ALIASES['ip_protocol'],
-            description="IPv4 = 'inet', IPv6 = 'inet6', IPv4+6 = 'inet46', any = '' (the default of the WebUI)",
+            type='str', required=False, choices=['any', 'inet', 'inet6', 'inet46'],
+            default='any', aliases=RULE_MOD_ARG_ALIASES['ip_protocol'],
+            description="IPv4 = 'inet', IPv6 = 'inet6', IPv4+6 = 'inet46'",
         ),
         'protocol': RULE_MOD_ARGS['protocol'],
         'source_invert': RULE_MOD_ARGS['source_invert'],

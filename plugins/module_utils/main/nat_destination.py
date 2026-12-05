@@ -68,6 +68,9 @@ class DNat(BaseModule):
                     "You need to provide a 'target' to create a destination-nat rule!"
                 )
 
+        if self.p['ip_protocol'] == 'any':
+            self.p['ip_protocol'] = ''
+
         if not is_unset(self.p['protocol']):
             # OPNsense stores/returns 'protocol' lowercase (model enforces 'ChangeCase: lower') -
             # normalize here so diff-comparisons against the existing entry don't falsely report a change
