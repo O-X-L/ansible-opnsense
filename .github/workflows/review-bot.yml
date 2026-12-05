@@ -117,7 +117,7 @@ jobs:
           DEEPSEEK_API_KEY: ${{ secrets.PR_REVIEW_BOT_DEEPSEEK_API_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          ./scripts/review-detect-llm.sh \
+          bash ./scripts/review-detect-llm.sh \
             --pr "${{ github.event.issue.number }}" \
             --repo "${{ github.repository }}"
 
