@@ -17,7 +17,8 @@ jobs:
   pr_review_bot:
     if: |
       github.event.issue.pull_request != null &&
-      startsWith(github.event.comment.body, '/review')
+      startsWith(github.event.comment.body, '/review') &&
+      github.event.sender.type != 'Bot'
 
     runs-on: ubuntu-latest
     timeout-minutes: 10  # max runtime for a review (including setup)
