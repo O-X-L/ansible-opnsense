@@ -1,0 +1,181 @@
+---
+
+name: PR Review Change-Categorization
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  pull-requests: write
+  issues: write
+  contents: read
+
+jobs:
+  review-table:
+    if: |
+      github.event.issue.pull_request &&
+      contains(github.event.comment.body, '/review-table')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check commenter permissions
+        id: perm
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const commenter = context.actor;
+            const allowedLevels = ['admin', 'write'];
+            try {
+              const { data: perm } = await github.rest.repos.getCollaboratorPermissionLevel({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                username: commenter,
+              });
+              const isAllowed = allowedLevels.includes(perm.permission);
+              core.info(`@${commenter} permission: ${perm.permission} → allowed: ${isAllowed}`);
+              core.setOutput('allowed', isAllowed);
+            } catch (error) {
+              core.setFailed(`Failed to fetch permissions: ${error.message}`);
+            }
+
+      - name: Add comment-feedback emoji => permitted to trigger review-bot
+        if: steps.perm.outputs.allowed == 'true'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.reactions.createForIssueComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              comment_id: context.payload.comment.id,
+              content: '+1'
+            });
+
+      - name: Add comment-feedback emoji => NOT permitted to trigger review-bot
+        if: steps.perm.outputs.allowed == 'false'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.reactions.createForIssueComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              comment_id: context.payload.comment.id,
+              content: '-1'
+            });
+
+      - name: Process PR-changes & add categorization-table as comment
+        if: steps.perm.outputs.allowed == 'true'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const prNumber = context.issue.number;   // PR number = issue number for PRs
+            const { owner, repo } = context.repo;
+
+            // ------------------------------------------------------------
+            // 1. Fetch ALL changed files (pagination is handled by github.paginate)
+            // ------------------------------------------------------------
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              owner,
+              repo,
+              pull_number: prNumber,
+              per_page: 100
+            });
+
+            // ------------------------------------------------------------
+            // 2. Define the categories.
+            //    Order matters: the first matching pattern wins.
+            //    The ordering below encodes the "without ..." clauses
+            //    of the original rules.
+            // ------------------------------------------------------------
+            const categories = [
+              {
+                name: 'Unit-tests',
+                // "**/*.pytest.py"  OR  "plugins/module_utils/test/**.py"
+                pattern: /(\.pytest\.py$)|(^plugins\/module_utils\/test\/.*\.py$)/
+              },
+              {
+                name: 'Integration-tests',
+                // "tests/*.yml"   (also accepts .yaml — tighten to "\.yml$" if needed)
+                pattern: /^tests\/.*\.ya?ml$/
+              },
+              {
+                name: 'Docs',
+                // "docs/**"  OR  "plugins/module_utils/inline_docs/*.py"
+                pattern: /(^docs\/)|(^plugins\/module_utils\/inline_docs\/.*\.py$)/
+              },
+              {
+                name: 'Core',
+                // "plugins/module_utils/base/*.py"
+                //   (unit-tests already matched above; no further exclusion needed)
+                pattern: /^plugins\/module_utils\/base\/.*\.py$/
+              },
+              {
+                name: 'Modules',
+                // "plugins/modules/*.py"  OR  "plugins/module_utils/**.py"
+                //   excluding unit-tests, testdata and inline-docs
+                //   (unit-tests & inline-docs already matched above,
+                //    testdata is excluded here via negative lookaheads)
+                pattern: /(^plugins\/modules\/.*\.py$)|(^plugins\/module_utils\/(?!testdata\/)(?!.*\/testdata\/).*\.py$)/
+              },
+              {
+                name: 'Other',
+                // Catch-all: anything that didn't match a category above.
+                pattern: /./
+              }
+            ];
+
+            // ------------------------------------------------------------
+            // 3. Aggregate file counts and line changes per category
+            // ------------------------------------------------------------
+            const stats = {};
+            for (const cat of categories) {
+              stats[cat.name] = { files: 0, additions: 0, deletions: 0 };
+            }
+
+            for (const file of files) {
+              const filename = file.filename;
+              let matched = 'Other';   // fallback
+
+              for (const cat of categories) {
+                if (cat.pattern.test(filename)) {
+                  matched = cat.name;
+                  break;
+                }
+              }
+
+              stats[matched].files     += 1;
+              stats[matched].additions += file.additions;
+              stats[matched].deletions += file.deletions;
+            }
+
+            // ------------------------------------------------------------
+            // 4. Build the Markdown table
+            // ------------------------------------------------------------
+            let table = '| Category | Files Changed | Lines Added | Lines Removed |\n';
+            table   += '|----------|---------------|-------------|---------------|\n';
+
+            for (const cat of categories) {
+              const s = stats[cat.name];
+              // Skip categories that have no files
+              if (s.files > 0) {
+                table += `| ${cat.name} | ${s.files} | +${s.additions} | -${s.deletions} |\n`;
+              }
+            }
+
+            // Add a total row
+            const totalFiles     = files.length;
+            const totalAdditions = files.reduce((sum, f) => sum + f.additions, 0);
+            const totalDeletions = files.reduce((sum, f) => sum + f.deletions, 0);
+            table += `| **Total** | **${totalFiles}** | **+${totalAdditions}** | **-${totalDeletions}** |\n`;
+
+            // ------------------------------------------------------------
+            // 5. Post the table as a new comment on the PR
+            // ------------------------------------------------------------
+            const body = `## PR Change Summary\n\n${table}\n*Generated by /review-table*`;
+
+            await github.rest.issues.createComment({
+              owner,
+              repo,
+              issue_number: prNumber,
+              body
+            });
