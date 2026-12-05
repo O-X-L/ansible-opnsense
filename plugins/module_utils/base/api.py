@@ -177,11 +177,9 @@ class Session:
 
             else:
                 # HTTP_CLIENT_BACKEND_REQUESTS
-                raw_response = self.s.get(
+                raw_response = self.s.get(  # pylint: disable=unexpected-keyword-arg
                     url=f"{self.s.base_url}/{call_url}",
                     timeout=self.s.default_timeout,
-                    # explicit per request: requests lets REQUESTS_CA_BUNDLE / CURL_CA_BUNDLE
-                    # override a session-level verify=False
                     verify=self.s.verify,
                 )
 
@@ -231,13 +229,11 @@ class Session:
 
             else:
                 # HTTP_CLIENT_BACKEND_REQUESTS
-                raw_response = self.s.post(
+                raw_response = self.s.post(    # pylint: disable=unexpected-keyword-arg
                     url=f"{self.s.base_url}/{call_url}",
                     json=data,
                     headers=headers,
                     timeout=self.s.default_timeout,
-                    # explicit per request: requests lets REQUESTS_CA_BUNDLE / CURL_CA_BUNDLE
-                    # override a session-level verify=False
                     verify=self.s.verify,
                 )
 
