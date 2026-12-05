@@ -1,6 +1,6 @@
 ---
 
-# NOTE: can only be triggered by maintainers because of API-costs
+# NOTE: the actual LLM-driven review can only be triggered by maintainers because of API-costs
 
 name: PR Review Bot
 
