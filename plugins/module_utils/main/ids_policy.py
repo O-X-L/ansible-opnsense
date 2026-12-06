@@ -170,6 +170,9 @@ class Policy(BaseModule):
         formatted = {}
 
         for uuid, ruleset in rulesets.items():
-            formatted[self.ruleset_names[ruleset['value']]] = uuid
+            # rulesets that OPNsense no longer ships are still listed by the policy API,
+            #   but not by the ruleset search => they cannot be referenced by name
+            if ruleset['value'] in self.ruleset_names:
+                formatted[self.ruleset_names[ruleset['value']]] = uuid
 
         return formatted
