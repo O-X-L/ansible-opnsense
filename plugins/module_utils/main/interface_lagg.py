@@ -33,6 +33,10 @@ class Lagg(BaseModule):
         'list': ['members', 'lagghash'],
         'select': ['members', 'primary_member', 'proto', 'use_flowid', 'lagghash', 'lacp_strict'],
     }
+    FIELDS_VALUE_MAPPING = {
+        'use_flowid': {'yes': 1, 'no': 0},
+        'lacp_strict': {'yes': 1, 'no': 0},
+    }
     INT_VALIDATIONS = {
         'mtu': {'min': 576, 'max': 65535},
     }

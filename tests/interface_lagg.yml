@@ -70,6 +70,142 @@
         opn2.changed
       when: not ansible_check_mode
 
+    - name: Changing 1 - flowid and strict mode off
+      oxlorg.opnsense.interface_lagg:
+        device: 'lagg0'
+        description: 'ANSIBLE_TEST_1_1'
+        members:
+          - '{{ if_lag }}'
+        lagghash: l2
+        use_flowid: 'no'
+        lacp_strict: 'no'
+      register: opn4
+      failed_when: >
+        opn4.failed or
+        not opn4.changed
+
+    - name: Changing 1 - flowid and strict mode off - nothing changed
+      oxlorg.opnsense.interface_lagg:
+        device: 'lagg0'
+        description: 'ANSIBLE_TEST_1_1'
+        members:
+          - '{{ if_lag }}'
+        lagghash: l2
+        use_flowid: 'no'
+        lacp_strict: 'no'
+      register: opn5
+      failed_when: >
+        opn5.failed or
+        opn5.changed
+      when: not ansible_check_mode
+
+    - name: Changing 1 - flowid and strict mode on
+      oxlorg.opnsense.interface_lagg:
+        device: 'lagg0'
+        description: 'ANSIBLE_TEST_1_1'
+        members:
+          - '{{ if_lag }}'
+        lagghash: l2
+        use_flowid: 'yes'
+        lacp_strict: 'yes'
+      register: opn6
+      failed_when: >
+        opn6.failed or
+        not opn6.changed
+
+    - name: Changing 1 - flowid and strict mode on - nothing changed
+      oxlorg.opnsense.interface_lagg:
+        device: 'lagg0'
+        description: 'ANSIBLE_TEST_1_1'
+        members:
+          - '{{ if_lag }}'
+        lagghash: l2
+        use_flowid: 'yes'
+        lacp_strict: 'yes'
+      register: opn7
+      failed_when: >
+        opn7.failed or
+        opn7.changed
+      when: not ansible_check_mode
+
+    - name: Changing 1 - flowid on, strict mode off
+      oxlorg.opnsense.interface_lagg:
+        device: 'lagg0'
+        description: 'ANSIBLE_TEST_1_1'
+        members:
+          - '{{ if_lag }}'
+        lagghash: l2
+        use_flowid: 'yes'
+        lacp_strict: 'no'
+      register: opn8
+      failed_when: >
+        opn8.failed or
+        not opn8.changed
+
+    - name: Changing 1 - flowid on, strict mode off - nothing changed
+      oxlorg.opnsense.interface_lagg:
+        device: 'lagg0'
+        description: 'ANSIBLE_TEST_1_1'
+        members:
+          - '{{ if_lag }}'
+        lagghash: l2
+        use_flowid: 'yes'
+        lacp_strict: 'no'
+      register: opn9
+      failed_when: >
+        opn9.failed or
+        opn9.changed
+      when: not ansible_check_mode
+
+    - name: Listing - flowid on, strict mode off
+      oxlorg.opnsense.list:
+      register: opn10
+      failed_when: >
+        'data' not in opn10 or
+        opn10.data | length != 1 or
+        opn10.data[0].use_flowid != 'yes' or
+        opn10.data[0].lacp_strict != 'no'
+      when: not ansible_check_mode
+
+    - name: Changing 1 - flowid off, strict mode on
+      oxlorg.opnsense.interface_lagg:
+        device: 'lagg0'
+        description: 'ANSIBLE_TEST_1_1'
+        members:
+          - '{{ if_lag }}'
+        lagghash: l2
+        use_flowid: 'no'
+        lacp_strict: 'yes'
+      register: opn11
+      failed_when: >
+        opn11.failed or
+        not opn11.changed
+
+    - name: Changing 1 - flowid off, strict mode on - nothing changed
+      oxlorg.opnsense.interface_lagg:
+        device: 'lagg0'
+        description: 'ANSIBLE_TEST_1_1'
+        members:
+          - '{{ if_lag }}'
+        lagghash: l2
+        use_flowid: 'no'
+        lacp_strict: 'yes'
+      register: opn12
+      failed_when: >
+        opn12.failed or
+        opn12.changed
+      when: not ansible_check_mode
+
+    - name: Listing - flowid off, strict mode on
+      oxlorg.opnsense.list:
+      register: opn13
+      failed_when: >
+        'data' not in opn13 or
+        opn13.data | length != 1 or
+        opn13.data[0].use_flowid != 'no' or
+        opn13.data[0].lacp_strict != 'yes'
+      when: not ansible_check_mode
+
     - name: Listing
       oxlorg.opnsense.list:
       register: opn3
