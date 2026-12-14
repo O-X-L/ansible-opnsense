@@ -49,5 +49,10 @@ class PreSharedKey(BaseModule):
 
         self._base_check()
 
+        if self.exists and self.p['state'] == 'present' and is_unset(self.p['description']):
+            # keep the existing description if none was provided - else it would be reset to ''
+            self.p['description'] = self.psk.get('description', '')
+            self.r['diff']['after'] = self.build_diff(data=self.p)
+
     def update(self) -> None:
         self._base_update(enable_switch=False)

@@ -62,10 +62,28 @@ class Child(BaseModule):
                         f"You need to provide a '{field}' to create an IPSec child!"
                     )
 
-        self._base_check()
-        if self.p['state'] == 'present':
+        if not is_unset(self.p['connection']):
+            # resolve the connection-link before matching, so children with the same name
+            #   in different connections can be distinguished (match_fields: name, connection)
+            if getattr(self, 'existing_entries', None) is None:
+                self.existing_entries = self._call_search()
+
+            conn_name = self.p['connection']
             self.find_single_link(
                 field='connection',
                 existing=self.existing_conns,
                 existing_field_id='description',
+                fail=self.p['state'] == 'present',
             )
+
+        else:
+            conn_name = None
+
+        self._base_check()
+
+        # show the connection-name instead of its uuid in the diff
+        conns = self.existing_conns if isinstance(self.existing_conns, dict) else {}
+        for state in ['before', 'after']:
+            if 'connection' in self.r['diff'].get(state, {}):
+                value = self.r['diff'][state]['connection']
+                self.r['diff'][state]['connection'] = conns.get(value, {}).get('description', conn_name)

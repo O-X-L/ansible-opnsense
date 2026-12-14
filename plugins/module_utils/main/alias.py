@@ -42,7 +42,7 @@ class Alias(BaseModule):
     }
     FIELDS_TYPING = {
         'bool': ['enabled', 'statistics'],
-        'select': ['type', 'interface'],
+        'select': ['type', 'interface', 'url_auth_type'],
         'list_value': ['categories'],
     }
     INT_VALIDATIONS = {

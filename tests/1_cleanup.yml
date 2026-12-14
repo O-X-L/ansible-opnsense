@@ -49,6 +49,14 @@
         - 'ANSIBLE_TEST_1'
         - 'ANSIBLE_TEST_2'
 
+    - name: Cleanup tunables
+      oxlorg.opnsense.tunable:
+        tunable: "{{ item }}"
+        state: 'absent'
+      loop:
+        - 'net.inet.icmp.log_redirect'
+        - 'net.inet6.icmp6.rediraccept'
+
     - name: Cleanup routes
       oxlorg.opnsense.route:
         description: "{{ item }}"
@@ -324,6 +332,30 @@
       loop:
         - 'ANSIBLE_TEST_1_1'
         - 'ANSIBLE_TEST_1_2'
+        - 'ANSIBLE_TEST_1_3'
+        - 'ANSIBLE_TEST_1_4'
+
+    - name: Cleanup Categories - search  # NOTE: have no dedicated module yet
+      oxlorg.opnsense.raw:
+        module: 'firewall'
+        controller: 'category'
+        command: 'search_item'
+        action: 'post'
+        data: {'searchPhrase': 'ANSIBLE_TEST'}
+      register: opn_cats
+      check_mode: false
+
+    - name: Cleanup Categories  # NOTE: have no dedicated module yet
+      oxlorg.opnsense.raw:
+        module: 'firewall'
+        controller: 'category'
+        command: 'del_item'
+        parameters: ["{{ item.uuid }}"]
+        action: 'post'
+      loop: "{{ opn_cats.response.rows | default([]) | selectattr('name', 'match', '^ANSIBLE_TEST') | list }}"
+      loop_control:
+        label: "{{ item.name }}"
+      check_mode: false
 
     - name: Cleanup FRR general settings
       oxlorg.opnsense.frr_general:

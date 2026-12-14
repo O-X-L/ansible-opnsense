@@ -16,7 +16,7 @@
 The [httpx python-module](https://www.python-httpx.org/) or [requests python-module](https://requests.readthedocs.io/) is used for API communications!
 
 ```bash
-python3 -m pip install --upgrade httpx
+python3 -m pip install --upgrade 'httpx[http2]'
 # or
 python3 -m pip install --upgrade requests
 ```
@@ -74,7 +74,7 @@ That means [each release of the collection](https://github.com/O-X-L/ansible-opn
 
 If you need to use these modules - ensure that there is a supported release BEFORE upgrading your OPNsense firewalls!
 
-I currently try to create a stable release once or twice a year - as this takes 10-20h of work each time for implementing API-fixes.
+I currently try to create a stable release once or twice a year - as this takes days of work each time for implementing API-fixes.
 
 As [this project is unfunded](https://github.com/O-X-L/ansible-opnsense/discussions/199) we do not actively check for API-changes - if you find missing functionalities you need/want to have please [report it](https://github.com/O-X-L/ansible-opnsense/issues)! Not all features will be implemented!
 
@@ -108,6 +108,7 @@ not implemented => development => [testing](https://github.com/O-X-L/ansible-opn
 | **Packages**              | oxlorg.opnsense.package                                        | [Docs](https://ansible-opnsense.oxl.app/modules/package.html)                                                   | stable   |
 | **System**                | oxlorg.opnsense.system                                         | [Docs](https://ansible-opnsense.oxl.app/modules/system.html)                                                    | stable   |
 | **Cron-Jobs**             | oxlorg.opnsense.cron                                           | [Docs](https://ansible-opnsense.oxl.app/modules/cron.html)                                                      | stable   |
+| **Tunables**              | oxlorg.opnsense.tunable                                        | [Docs](https://ansible-opnsense.oxl.app/modules/tunable.html)                                                   | unstable |
 | **Routes**                | oxlorg.opnsense.route                                          | [Docs](https://ansible-opnsense.oxl.app/modules/routing.html)                                                   | stable   |
 | **Gateways**              | oxlorg.opnsense.gateway                                        | [Docs](https://ansible-opnsense.oxl.app/modules/routing.html)                                                   | stable   |
 | **DNS**                   | oxlorg.opnsense.unbound_general                                | [Docs](https://ansible-opnsense.oxl.app/modules/unbound_general.html)                                           | stable   |
