@@ -36,6 +36,30 @@ def test_is_valid_partial_mac_address(value, result):
     assert is_valid_partial_mac_address(value) == result
 
 @pytest.mark.parametrize('value, result', [
+    ('https://download.maxmind.com/geoip/databases/GeoLite2-Country-CSV/download?suffix=zip', True),
+    ('https://123456:key@download.maxmind.com/geoip', True),
+    ('HTTPS://download.maxmind.com/geoip', True),
+    ('http://mirror.internal:8080/geoip.zip', True),
+    ('http://[2001:db8::1]/geoip.zip', True),
+    ('ftp://mirror.internal/geoip.zip', False),
+    ('download.maxmind.com/geoip', False),
+    ('https:download.maxmind.com/geoip', False),
+    ('https://user:key@/geoip', False),
+    ('http://[::1/geoip', False),
+    (' https://download.maxmind.com/geoip', False),
+    ('https://download.maxmind.com/geoip\n', False),
+    ('ht\ttps://download.maxmind.com/geoip', False),
+    ('https://download.maxmind.com/geo ip', False),
+    ('', False),
+    (None, False),
+])
+def test_is_valid_http_url(value, result):
+    from ansible_collections.oxlorg.opnsense.plugins.module_utils.helper.validate import \
+        is_valid_http_url
+
+    assert is_valid_http_url(value) == result
+
+@pytest.mark.parametrize('value, result', [
     ('1.2.3.4', True),
     ('1.2.3.400', False),
     ('.2.3.4', False),
