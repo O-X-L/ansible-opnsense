@@ -1,9 +1,10 @@
-docs/build/
-.venv/
-.idea/
-.vscode/
-.ansible/
-venv/
+/docs/build/
+/.venv/
+/.idea/
+/.vscode/
+/.ansible/
+/venv/
+/.opencode/
 
 *.tar.gz
 .coverage

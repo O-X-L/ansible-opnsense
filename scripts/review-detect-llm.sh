@@ -188,6 +188,7 @@ Consider:
 - PR title / body tone
 - Code style, comments, and structure
 - Diff patterns (large boilerplate, repetitive code, etc.)
+- PR body has many lines, is structured in multiple sections and contains detailed information like explaining tests
 
 Return a JSON object with exactly these fields:
 - llm_generated: boolean (true if you believe it is LLM-generated)
