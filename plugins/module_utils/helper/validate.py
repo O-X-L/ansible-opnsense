@@ -4,6 +4,7 @@ from re import compile as regex_compile
 from re import IGNORECASE as REGEX_IGNORECASE
 from re import UNICODE as REGEX_UNICODE
 from socket import getservbyname
+from urllib.parse import urlparse
 from ipaddress import ip_address, ip_network, IPv4Address, IPv6Address, IPv6Network, AddressValueError, \
     NetmaskValueError
 
@@ -127,6 +128,19 @@ def is_valid_email(value) -> bool:
 def is_valid_url(value: str) -> bool:
     # see: https://validators.readthedocs.io/en/latest/_modules/validators/url.html
     return _is_matching(compiled_regex=MATCH_URL, value=value)
+
+
+def is_valid_http_url(value: str) -> bool:
+    # urlparse silently strips whitespace and control-characters - they would be sent to the API as-is
+    if not isinstance(value, str) or not value.isprintable() or ' ' in value:
+        return False
+
+    try:
+        result = urlparse(value)
+        return result.scheme in ['http', 'https'] and result.hostname not in [None, '']
+
+    except ValueError:
+        return False
 
 
 def is_valid_mac_address(value: str) -> bool:
