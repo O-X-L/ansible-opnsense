@@ -324,6 +324,15 @@
         - 'ANSIBLE_TEST_1_1'
         - 'ANSIBLE_TEST_1_2'
 
+    - name: Cleanup NPTv6
+      oxlorg.opnsense.nat_npt:
+        description: "{{ item }}"
+        state: 'absent'
+        match_fields: ['description']
+      loop:
+        - 'ANSIBLE_TEST_1_1'
+        - 'ANSIBLE_TEST_1_2'
+
     - name: Cleanup destination-nat
       oxlorg.opnsense.destination_nat:
         description: "{{ item }}"

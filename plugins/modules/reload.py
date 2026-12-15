@@ -57,6 +57,7 @@ def run_module():
                 'nat_source',
                 'nat_one_to_one',
                 'nat_destination',
+                'nat_npt',
                 'nut',
                 'interface_assignment',
                 'radvd',
@@ -196,6 +197,10 @@ def run_module():
         elif target == 'nat_one_to_one':
             from ansible_collections.oxlorg.opnsense.plugins.module_utils.main.nat_one_to_one import \
                 OneToOne as Target_Obj
+
+        elif target == 'nat_npt':
+            from ansible_collections.oxlorg.opnsense.plugins.module_utils.main.nat_npt import \
+                Npt as Target_Obj
 
         elif target == 'nat_destination':
             from ansible_collections.oxlorg.opnsense.plugins.module_utils.main.nat_destination import \
