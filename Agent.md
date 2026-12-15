@@ -4,6 +4,8 @@
 
 This repository contains an Ansible-Collection of modules that are used to manage services/config of OPNsense firewalls.
 
+If LLM-generated/-supported changes are contributed - please add this as "notice" to the PR for transparency!
+
 ## Structure
 
 * Module Entrypoints: `plugins/modules/`
@@ -22,6 +24,8 @@ This repository contains an Ansible-Collection of modules that are used to manag
   * See: https://docs.opnsense.org/development/api.html
   * See: https://github.com/opnsense/core/tree/master/src/opnsense/mvc/app/models/OPNsense/
 * Ensure to inform the user about which OPNsense version is compatible with the current API-changes
+
+  This information should also be contained in the PR!
 
   (*we have to keep compatibility in mind as these modules currently only support one version at a time*)
 

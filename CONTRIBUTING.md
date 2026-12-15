@@ -16,6 +16,16 @@ Thank you for considering to contribute to this project!
 
 ----
 
+## LLM-supported development
+
+If LLM-generated/-supported changes are contributed - please add this as "notice" to the PR for transparency!
+
+You can use `scripts/dev-llm-container.sh` & corresponding `DockerfileDevLLM` which has all the required dependencies installed. It uses OpenCode which works with all the common API-providers and some local models. But you can of course also use other harnesses.
+
+Please make sure the LLM-agent reads the `Agent.md` so it has the required context.
+
+----
+
 ## Module development
 
 See: [Documentation - Development](https://ansible-opnsense.oxl.app/usage/4_develop.html)
