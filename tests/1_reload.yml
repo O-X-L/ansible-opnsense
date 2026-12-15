@@ -47,5 +47,6 @@
         - 'wazuh'
         - 'nat_source'
         - 'nat_one_to_one'
+        - 'nat_npt'
         - 'nut'
         - 'tunable'

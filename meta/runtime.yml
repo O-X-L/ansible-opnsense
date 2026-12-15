@@ -111,6 +111,7 @@ action_groups:
     - oxlorg.opnsense.nat_source
     - oxlorg.opnsense.nat_one_to_one
     - oxlorg.opnsense.nat_destination
+    - oxlorg.opnsense.nat_npt
   system:
     - oxlorg.opnsense.list
     - oxlorg.opnsense.reload
