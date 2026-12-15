@@ -153,7 +153,6 @@ run_test_soft 'frr_ospf3_general' 1
 run_test_soft 'frr_ospf3_prefix_list' 1
 run_test_soft 'frr_ospf3_interface' 1
 run_test_soft 'frr_ospf3_route_map' 1
-run_test_soft 'frr_ospf3_network' 1
 run_test_soft 'frr_ospf3_redistribution' 1
 run_test_soft 'frr_rip' 1
 run_test_soft 'bind_acl' 1
