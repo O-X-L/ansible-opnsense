@@ -13,6 +13,17 @@ Thank you for considering to contribute to this project!
   * should be placed in `<COLLECTION>/plugins/module_utils/inline_docs/<MODULE>.py` and then imported in the module
 * contribute code fixes or optimizations
 * implement additional API endpoints/modules
+* Please: when creating PR's make sure to keep them as small as possible (while still grouping the required changes together) - as this makes reviewing much easier & faster!
+
+----
+
+## LLM-supported development
+
+If LLM-generated/-supported changes are contributed - please add this as "notice" to the PR for transparency!
+
+You can use `scripts/dev-llm-container.sh` & corresponding `DockerfileDevLLM` which has all the required dependencies installed. It uses OpenCode which works with all the common API-providers and some local models. But you can of course also use other harnesses.
+
+Please make sure the LLM-agent reads the `Agent.md` so it has the required context.
 
 ----
 

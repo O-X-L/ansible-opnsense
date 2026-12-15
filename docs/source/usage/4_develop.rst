@@ -16,6 +16,13 @@ The basic API interaction is handled in :code:`oxlorg.opnsense.plugins.module_ut
 
 It is a generic abstraction layer for interacting with the api - therefore all plugins should be able to function with it!
 
+What/How to contribute
+######################
+
+See: `Contributing Info <https://github.com/O-X-L/ansible-opnsense/blob/latest/CONTRIBUTING.md>`_
+
+----
+
 Install
 #######
 
@@ -27,6 +34,17 @@ You can install the collection to a specific directory for easier testing.
     ansible-galaxy collection install git+https://github.com/O-X-L/ansible-opnsense.git,<RELEASE/BRANCH/COMMIT> -p ./collections
 
 Of course you can always place the repository at :code:`${PLAYBOOK_DIR}/collections/ansible_collections/oxlorg/opnsense` so it gets picked-up by Ansible.
+
+----
+
+LLM-supported Development
+#########################
+
+If LLM-generated/-supported changes are contributed - please add this as "notice" to the PR for transparency!
+
+You can use :code:`scripts/dev-llm-container.sh` & corresponding :code:`DockerfileDevLLM` which has all the required dependencies installed. It uses OpenCode which works with all the common API-providers and some local models. But you can of course also use other harnesses.
+
+Please make sure the LLM-agent reads the :code:`Agent.md` so it has the required context.
 
 ----
 
