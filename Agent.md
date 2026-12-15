@@ -34,3 +34,5 @@ If LLM-generated/-supported changes are contributed - please add this as "notice
 * After making changes to modules or their functional-tests - the tests should be run against a Test-instance (OPNsense firewall).
 
   If you do not have access to run `scripts/test_single.sh` - please inform the user that he/she should run these tests for the affected modules.
+
+* Please: when creating PR's make sure to keep them as small as possible (while still grouping the required changes together) - as this makes reviewing much easier & faster!

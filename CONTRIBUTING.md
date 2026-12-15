@@ -13,6 +13,7 @@ Thank you for considering to contribute to this project!
   * should be placed in `<COLLECTION>/plugins/module_utils/inline_docs/<MODULE>.py` and then imported in the module
 * contribute code fixes or optimizations
 * implement additional API endpoints/modules
+* Please: when creating PR's make sure to keep them as small as possible (while still grouping the required changes together) - as this makes reviewing much easier & faster!
 
 ----
 

@@ -16,6 +16,13 @@ The basic API interaction is handled in :code:`oxlorg.opnsense.plugins.module_ut
 
 It is a generic abstraction layer for interacting with the api - therefore all plugins should be able to function with it!
 
+What/How to contribute
+######################
+
+See: `Contributing Info <https://github.com/O-X-L/ansible-opnsense/blob/latest/CONTRIBUTING.md>`_
+
+----
+
 Install
 #######
 
