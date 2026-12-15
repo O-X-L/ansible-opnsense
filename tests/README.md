@@ -29,10 +29,13 @@ See also: `1_dependencies.yml`
 
 ### Interfaces
 
-Some tests benefit from having a second network-interface available.
+Some tests require additional network-interfaces.
+
+Default uplink-interface:
+* vtnet0 => assigned as `lan` (IPv4 configured as you require it, IPv6 has to be set to "DHCPv6")
 
 Add dummy interfaces:
-* vtnet1 => assigned as `TEST`/`opt1` (should be in a dedicated layer-2 network)
+* vtnet1 => assigned as `TEST`/`opt1` (should be in a dedicated layer-2 network, IPv6 has to be set to "Track interface")
 * vtnet2 => leave unassigned
 * vtnet3 => assigned as `TEST2`/`opt2` (interface down)
 * vtnet4 => unassigned - it gets dynamically managed by the `interface_assignment` tests as `opt3`

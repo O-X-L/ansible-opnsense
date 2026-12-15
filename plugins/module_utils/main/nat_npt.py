@@ -34,7 +34,7 @@ class Npt(BaseModule):
         'bool': ['enabled', 'log'],
         'list': [],
         'select': ['interface', 'track_interface'],
-        'int': [],
+        'int': ['sequence'],
         'list_value': ['categories'],
     }
     INT_VALIDATIONS = {

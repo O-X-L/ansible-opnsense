@@ -16,7 +16,7 @@
       target: 'nat_npt'
 
   vars:
-    if_rule: "{{ lookup('ansible.builtin.env', 'TEST_FIREWALL_NPT_IF') | default('wan', true) }}"
+    if_rule: "{{ lookup('ansible.builtin.env', 'TEST_FIREWALL_NPT_IF') | default('lan', true) }}"
     if_track: "{{ lookup('ansible.builtin.env', 'TEST_FIREWALL_NPT_TRACK_IF') | default('opt1', true) }}"
 
   environment:
