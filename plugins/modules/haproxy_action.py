@@ -70,7 +70,7 @@ def run_module():
             type='str', required=False, default='',
             description='Custom rule (option pass-through)'
         ),
-        fcgi_pass_header=dict(type='str', required=False, default=''),
+        fcgi_pass_header=dict(type='str', required=False, default='', no_log=False),
         fcgi_set_param=dict(type='str', required=False, default=''),
         monitor_fail_uri=dict(type='str', required=False, default=''),
 
