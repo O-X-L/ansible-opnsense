@@ -406,6 +406,7 @@
       loop:
         - 'ANSIBLE_TEST_1_1'
         - 'ANSIBLE_TEST_1_2'
+        - 'ANSIBLE_TEST_1_4'
         - 'ANSIBLE_TEST_2_1'
         - 'ANSIBLE_TEST_2_2'
 
@@ -472,6 +473,7 @@
         - 'ANSIBLE_TEST_1_1'
         - 'ANSIBLE_TEST_1_2'
         - 'ANSIBLE_TEST_2_1'
+        - 'ANSIBLE_TEST_2_3'
 
     - name: Cleanup OSPF general settings
       oxlorg.opnsense.frr_ospf_general:

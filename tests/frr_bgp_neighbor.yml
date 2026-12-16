@@ -392,3 +392,113 @@
         'data' not in opn_clean2 or
         opn_clean2.data | length != 0
       when: not ansible_check_mode
+
+- name: Testing FRR BGP Neighbors - os-frr 2.0 options
+  hosts: localhost
+  gather_facts: no
+  module_defaults:
+    group/oxlorg.opnsense.all:
+      firewall: "{{ lookup('ansible.builtin.env', 'TEST_FIREWALL') }}"
+      api_credential_file: "{{ lookup('ansible.builtin.env', 'TEST_API_KEY') }}"
+      ssl_verify: false
+
+    oxlorg.opnsense.frr_bgp_neighbor:
+      match_fields: ['description']
+
+    oxlorg.opnsense.list:
+      target: 'frr_bgp_neighbor'
+
+  environment:
+    HTTPS_PROXY: "{{ lookup('ansible.builtin.env', 'TEST_PROXY') | default('') }}"
+
+  tasks:
+    - name: Listing
+      oxlorg.opnsense.list:
+      register: opn_pre4
+      failed_when: >
+        'data' not in opn_pre4 or
+        opn_pre4.data | length != 0
+
+    - name: Adding peer group
+      oxlorg.opnsense.frr_bgp_peer_group:
+        name: 'ANSIBLE_TEST_2_3'
+        as_number: 64496
+      when: not ansible_check_mode
+
+    - name: Adding 1 - failing because of unknown peer group
+      oxlorg.opnsense.frr_bgp_neighbor:
+        description: 'ANSIBLE_TEST_1_4'
+        as_number: 64496
+        ip: '10.0.4.1'
+        peer_group: 'DOES-NOT-EXIST'
+      register: opn_fail7
+      failed_when: not opn_fail7.failed
+
+    - name: Adding 1 - failing because of bfd_strict without bfd
+      oxlorg.opnsense.frr_bgp_neighbor:
+        description: 'ANSIBLE_TEST_1_4'
+        as_number: 64496
+        ip: '10.0.4.1'
+        bfd_strict: true
+      register: opn_fail8
+      failed_when: not opn_fail8.failed
+
+    - name: Adding 1 - with all options
+      oxlorg.opnsense.frr_bgp_neighbor:
+        description: 'ANSIBLE_TEST_1_4'
+        as_number: 64496
+        ip: '10.0.4.1'
+        local_as: 64499
+        soft_reconfiguration_inbound: true
+        bfd: true
+        bfd_strict: true
+        remove_private_as: 'replace_all'
+        allow_as_in: '3'
+        attribute_unchanged: 'next-hop'
+        capabilities: ['extended-nexthop', 'fqdn']
+        peer_group: 'ANSIBLE_TEST_2_3'
+      register: opn14
+      failed_when: >
+        opn14.failed or
+        not opn14.changed
+      when: not ansible_check_mode
+
+    - name: Adding 1 - nothing changed
+      oxlorg.opnsense.frr_bgp_neighbor:
+        description: 'ANSIBLE_TEST_1_4'
+        as_number: 64496
+        ip: '10.0.4.1'
+        local_as: 64499
+        soft_reconfiguration_inbound: true
+        bfd: true
+        bfd_strict: true
+        remove_private_as: 'replace_all'
+        allow_as_in: '3'
+        attribute_unchanged: 'next-hop'
+        capabilities: ['fqdn', 'extended-nexthop']
+        peer_group: 'ANSIBLE_TEST_2_3'
+      register: opn15
+      failed_when: >
+        opn15.failed or
+        opn15.changed
+      when: not ansible_check_mode
+
+    - name: Cleanup neighbor
+      oxlorg.opnsense.frr_bgp_neighbor:
+        description: 'ANSIBLE_TEST_1_4'
+        state: 'absent'
+      when: not ansible_check_mode
+
+    - name: Cleanup peer group
+      oxlorg.opnsense.frr_bgp_peer_group:
+        name: 'ANSIBLE_TEST_2_3'
+        state: 'absent'
+      when: not ansible_check_mode
+
+    - name: Listing
+      oxlorg.opnsense.list:
+      register: opn_clean3
+      failed_when: >
+        'data' not in opn_clean3 or
+        opn_clean3.data | length != 0
+      when: not ansible_check_mode
