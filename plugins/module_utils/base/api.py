@@ -187,7 +187,8 @@ class Session:
                 module=self.m,
                 cnf=cnf,
                 http_client_lib=self._http_client_lib,
-                response=raw_response
+                response=raw_response,
+                fail_on_error=fail_on_error,
             )
 
         except REQUEST_EXCEPTIONS as error:
@@ -242,7 +243,8 @@ class Session:
                 module=self.m,
                 cnf=cnf,
                 http_client_lib=self._http_client_lib,
-                response=raw_response
+                response=raw_response,
+                fail_on_error=fail_on_error,
             )
 
         except REQUEST_EXCEPTIONS as error:

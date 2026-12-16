@@ -147,3 +147,19 @@ def test_check_response_failure_omits_request_body(http_client: str):
 
     assert 'SUPERSECRET' not in str(err.value)
     assert '400' in str(err.value) and 'failed' in str(err.value)
+
+
+def test_check_response_fail_on_error_raises():
+    # when fail_on_error is disabled, a bad API response must raise instead of failing the module
+    from ansible_collections.oxlorg.opnsense.plugins.module_utils.helper.api import \
+        check_response, ApiResponseError
+
+    class _Module:
+        params = {}
+
+        def fail_json(self, msg):
+            raise RuntimeError(msg)
+
+    response = MockResponseLibHttpx()
+    with pytest.raises(ApiResponseError):
+        check_response(module=_Module(), cnf={}, http_client_lib='httpx', response=response, fail_on_error=False)

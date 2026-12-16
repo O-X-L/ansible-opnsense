@@ -218,7 +218,24 @@ def debug_api(
     module.warn(msg)
 
 
-def check_response(module: AnsibleModule, cnf: dict, http_client_lib: str, response) -> dict:
+class ApiResponseError(Exception):
+    """Raised when the OPNsense API returns an unexpected or failed response and "fail_on_error" is set to false."""
+
+    def __init__(self, status_code: int, msg: str):
+        super().__init__(msg)
+        self.status_code = status_code
+
+
+def _fail_or_raise(module: AnsibleModule, fail_on_error: bool, status_code: int, msg: str) -> None:
+    if fail_on_error:
+        module.fail_json(msg)
+
+    raise ApiResponseError(status_code=status_code, msg=msg)
+
+
+def check_response(
+        module: AnsibleModule, cnf: dict, http_client_lib: str, response, fail_on_error: bool = True,
+) -> dict:
     debug_api(module=module, http_client_lib=http_client_lib, response=response)
 
     if 'allowed_http_stati' not in cnf:
@@ -240,22 +257,27 @@ def check_response(module: AnsibleModule, cnf: dict, http_client_lib: str, respo
 
     if 'validations' in json and json['validations'] is not None and len(json['validations']) > 0:
         # OPNsense sometimes reports a positive response-status even if the action failed :'(
-        module.fail_json(
-            f"API call failed | Error: {json['validations']} | "
-            f"Info: {sanitized_response}{debug_info}"
+        _fail_or_raise(
+            module=module, fail_on_error=fail_on_error, status_code=response.status_code,
+            msg=f"API call failed | Error: {json['validations']} | "
+                f"Info: {sanitized_response}{debug_info}",
         )
 
     if response.status_code not in cnf['allowed_http_stati'] or \
             ('result' in json and json['result'] == 'failed'):
         # sometimes an error 'hides' behind a 200-code
         if f"{sanitized_response}".find('Controller not found') != -1:
-            module.fail_json(
-                f"API call failed | Needed plugin not installed! | "
-                f"Info: {sanitized_response}{debug_info}"
+            _fail_or_raise(
+                module=module, fail_on_error=fail_on_error, status_code=response.status_code,
+                msg=f"API call failed | Needed plugin not installed! | "
+                    f"Info: {sanitized_response}{debug_info}",
             )
 
         else:
-            module.fail_json(f"API call failed | Info: {sanitized_response}{debug_info}")
+            _fail_or_raise(
+                module=module, fail_on_error=fail_on_error, status_code=response.status_code,
+                msg=f"API call failed | Info: {sanitized_response}{debug_info}",
+            )
 
     return json
 
