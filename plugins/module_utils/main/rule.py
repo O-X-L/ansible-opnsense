@@ -83,7 +83,7 @@ class Rule(BaseModule):
     EXIST_ATTR = 'rule'
     TIMEOUT = 60.0  # urltable etc reload
     INT_VALIDATIONS = {
-        'sequence': {'min': 1, 'max': 99999},
+        'sequence': {'min': 1, 'max': 999999},
         'state_timeout': {'min': 1},
     }
     API_CMD_REL = 'apply'
