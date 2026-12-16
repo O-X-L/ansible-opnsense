@@ -65,6 +65,14 @@ def run_module():
             type='bool', required=False, default=False,
             description='Always send the option, also when the client does not ask for it.',
         ),
+        match_fields=dict(
+            type='list', required=False, elements='str',
+            description='Fields that are used to match configured options with the running config - '
+                        "if any of those fields are changed, the module will think it's a new entry. "
+                        "Note: 'interface' is matched by its key (e.g. 'lan'), as returned by the list module.",
+            choices=['description', 'interface', 'option', 'option6', 'tag'],
+            default=['description'],
+        ),
         **STATE_ONLY_MOD_ARG,
         **RELOAD_MOD_ARG,
         **OPN_MOD_ARGS,

@@ -163,6 +163,7 @@ oxlorg.opnsense.dnsmasq_option
     "set_tag","string","false","\-","\-","Tag to set for matching requests when using 'Match'."
     "value","string","false","\-","\-","Value (or values) to send to the client. When using 'Match', leave empty to match on the option only."
     "force","boolean","false","false","\-","Always send the option, also when the client does not ask for it in the parameter request list."
+    "match_fields","list","false","['description']","\-","Fields used to match configured options with the running config. If any of those fields change, the module treats it as a new entry. 'interface' is matched by its key (e.g. 'lan'). One of: 'description', 'interface', 'option', 'option6', 'tag'"
     "reload","boolean","false","true","\-", .. include:: ../_include/param_reload.rst
 
 oxlorg.opnsense.dnsmasq_boot

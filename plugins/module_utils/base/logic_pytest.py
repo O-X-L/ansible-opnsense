@@ -40,3 +40,34 @@ def test_search_skips_detail_lookup_for_automatic_entries(mocker):
     entries = logic.search(match_fields=['description'])
 
     assert entries == []
+
+
+def _find_single_link_logic(interface: str) -> DummySearchLogic:
+    module = MockAnsibleModule()
+    module.params.update({'interface': interface})
+    result = {'changed': False, 'diff': {'before': {}, 'after': {}}}
+    return DummySearchLogic(module, result)
+
+
+def test_find_single_link_accepts_select_key():
+    logic = _find_single_link_logic('lan')
+    existing = {
+        'lan': {'value': 'LAN', 'selected': 1},
+        'opt1': {'value': 'LAN2', 'selected': 0},
+    }
+
+    logic.find_single_link(field='interface', existing=existing, existing_field_id='value')
+
+    assert logic.p['interface'] == 'lan'
+
+
+def test_find_single_link_accepts_display_name():
+    logic = _find_single_link_logic('LAN')
+    existing = {
+        'lan': {'value': 'LAN', 'selected': 1},
+        'opt1': {'value': 'LAN2', 'selected': 0},
+    }
+
+    logic.find_single_link(field='interface', existing=existing, existing_field_id='value')
+
+    assert logic.p['interface'] == 'lan'
