@@ -160,7 +160,7 @@ class Session:
 
         return session
 
-    def get(self, cnf: dict) -> dict:
+    def get(self, cnf: dict, fail_on_error: bool = True) -> dict:
         params_path = get_params_path(cnf=cnf)
         call_url = f"{cnf['module']}/{cnf['controller']}/{cnf['command']}{params_path}"
 
@@ -191,15 +191,16 @@ class Session:
             )
 
         except REQUEST_EXCEPTIONS as error:
-            api_pretty_exception(
-                m=self.m, method='GET', error=error,
-                url=f'{self.s.base_url}{call_url}',
-            )
+            if fail_on_error:
+                api_pretty_exception(
+                    m=self.m, method='GET', error=error,
+                    url=f'{self.s.base_url}{call_url}',
+                )
             raise
 
         return response
 
-    def post(self, cnf: dict, headers: dict = None) -> dict:
+    def post(self, cnf: dict, headers: dict = None, fail_on_error: bool = True) -> dict:
         if headers is None:
             headers = {}
 
@@ -245,10 +246,11 @@ class Session:
             )
 
         except REQUEST_EXCEPTIONS as error:
-            api_pretty_exception(
-                m=self.m, method='POST', error=error,
-                url=f'{self.s.base_url}{call_url}',
-            )
+            if fail_on_error:
+                api_pretty_exception(
+                    m=self.m, method='POST', error=error,
+                    url=f'{self.s.base_url}{call_url}',
+                )
             raise
 
         return response
