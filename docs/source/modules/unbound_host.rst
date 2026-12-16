@@ -36,6 +36,7 @@ Definition
     "value","string","false for state changes, else true","\-","server, srv, mx","Value the record should hold"
     "prio","int","false","10","mxprio","Priority that is only used for MX record types"
     "description","string","false","\-","desc","Optional description for the host-override. Could be used as unique-identifier when set as only 'match_field'."
+    "add_ptr","boolean","false","true","addptr,ptr","If a PTR record should be added automatically"
     "reload","boolean","false","true","\-", .. include:: ../_include/param_reload.rst
 
 .. include:: ../_include/param_basic.rst
@@ -108,6 +109,7 @@ Examples
             # record_type: 'A'
             # prio: 10
             # description: 'example'
+            # add_ptr: true
             # state: 'present'
             # reload: true
             # enabled: true

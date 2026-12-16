@@ -39,13 +39,17 @@ def run_module():
             description='Priority that is only used for MX record types'
         ),
         description=dict(type='str', required=False, aliases=['desc']),
+        add_ptr=dict(
+            type='bool', required=False, default=True, aliases=['addptr', 'ptr'],
+            description='If a PTR record should be added automatically'
+        ),
         match_fields=dict(
             type='list', required=False, elements='str',
             description='Fields that are used to match configured host-overrides with the running config - '
                         "if any of those fields are changed, the module will think it's a new entry",
             choices=[
                 'hostname', 'domain', 'record_type', 'value',
-                'prio', 'description'
+                'prio', 'description', 'add_ptr'
             ],
             default=['hostname', 'domain', 'record_type', 'value', 'prio'],
         ),

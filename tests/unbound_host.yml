@@ -66,11 +66,40 @@
         domain: 'opnsense.test.oxlorg.net'
         value: '192.168.0.1'
         description: 'ANSIBLE_TEST_1_1'
+        add_ptr: true
         reload: false  # speed
       register: opn4
       failed_when: >
         opn4.failed or
         not opn4.changed
+
+    - name: Adding 1 - nothing changed
+      oxlorg.opnsense.unbound_host:
+        hostname: 'host'
+        domain: 'opnsense.test.oxlorg.net'
+        value: '192.168.0.1'
+        description: 'ANSIBLE_TEST_1_1'
+        add_ptr: true
+        reload: false  # speed
+      register: opn_add_ptr_idem
+      failed_when: >
+        opn_add_ptr_idem.failed or
+        opn_add_ptr_idem.changed
+      when: not ansible_check_mode
+
+    - name: Adding 1 - disabling PTR record
+      oxlorg.opnsense.unbound_host:
+        hostname: 'host'
+        domain: 'opnsense.test.oxlorg.net'
+        value: '192.168.0.1'
+        description: 'ANSIBLE_TEST_1_1'
+        add_ptr: false
+        reload: false  # speed
+      register: opn_add_ptr_off
+      failed_when: >
+        opn_add_ptr_off.failed or
+        not opn_add_ptr_off.changed
+      when: not ansible_check_mode
 
     - name: Disabling 1
       oxlorg.opnsense.unbound_host:
