@@ -92,6 +92,7 @@ oxlorg.opnsense.openvpn_server
     "user_as_cn","boolean","false","false","username_as_cn","Use the authenticated username as the common-name, rather than the common-name from the client certificate."
     "user_cn_strict","string","false","no","username_cn_strict","One of: 'yes', 'no', 'case-insensitive', 'ci', 'true', 'false'. When authenticating users, enforce a match between the Common Name of the client certificate and the username given at login."
     "mss_fix","boolean","false","false","mss","Announce to TCP sessions running over the tunnel that they should limit their send packet sizes such that after OpenVPN has encapsulated them, the resulting UDP packet size that OpenVPN sends to its peer will not exceed the recommended size."
+    "mss_fix_max","integer","false","\-","mss_max","Announce to TCP sessions running over the tunnel that they should limit their send packet sizes such that after OpenVPN has encapsulated them, the resulting UDP packet size that OpenVPN sends to its peer will not exceed the specified size. Takes precedence over the recommended size when set. Requires mssfix_max support on the OPNsense side."
     "persist_address_pool","boolean","false","false","\-","Save ip address pool to disk."
     "reload","boolean","false","true","\-", .. include:: ../_include/param_reload.rst
 
@@ -126,6 +127,7 @@ oxlorg.opnsense.openvpn_client
     "mtu","integer","false","\-","tun_mtu","Take the TUN device MTU to be tun-mtu and derive the link MTU from it."
     "fragment_size","integer","false","\-","frag_size","Enable internal datagram fragmentation so that no UDP datagrams are sent which are larger than the specified byte size."
     "mss_fix","boolean","false","false","mss","Announce to TCP sessions running over the tunnel that they should limit their send packet sizes such that after OpenVPN has encapsulated them, the resulting UDP packet size that OpenVPN sends to its peer will not exceed the recommended size."
+    "mss_fix_max","integer","false","\-","mss_max","Announce to TCP sessions running over the tunnel that they should limit their send packet sizes such that after OpenVPN has encapsulated them, the resulting UDP packet size that OpenVPN sends to its peer will not exceed the specified size. Takes precedence over the recommended size when set. Requires mssfix_max support on the OPNsense side."
     "http_proxy","string","false","\-","proxy","Use a http proxy to connect to the selected server, define as host:port."
     "data_ciphers","list","false","\-","ciphers","Restrict the allowed ciphers to be negotiated to the ciphers in this list. Legacy ciphers (like AES-128-CBC) can be used if the server requires them."
     "data_cipher_fallback","string","false","\-","cipher_fallback","Configure a cipher that is used to fall back to if we could not determine which cipher the peer is willing to use. This option should only be needed to connect to peers that are running OpenVPN 2.3 or older versions, and have been configured with --enable-small (typically used on routers or other embedded devices)."
@@ -261,6 +263,7 @@ oxlorg.opnsense.openvpn_server
             # user_as_cn: false
             # user_cn_strict: 'yes'
             # mss_fix: false
+            # mss_fix_max: ''
             # persist_address_pool: false
             # reload: true
             # enabled: true
@@ -372,6 +375,7 @@ oxlorg.opnsense.openvpn_client
             # mtu: ''
             # fragment_size: ''
             # mss_fix: false
+            # mss_fix_max: ''
             # proxy: ''
             # reload: true
             # enabled: true

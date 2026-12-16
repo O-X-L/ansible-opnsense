@@ -26,7 +26,8 @@ class Client(BaseModule):
     FIELDS_CHANGE = [
         'remote', 'protocol', 'port', 'address', 'mode', 'log_level', 'keepalive_interval', 'keepalive_timeout',
         'carp_depend_on', 'certificate', 'ca', 'key', 'authentication', 'username', 'password', 'renegotiate_time',
-        'network_local', 'network_remote', 'options', 'mtu', 'fragment_size', 'mss_fix', 'verify_remote_certificate',
+        'network_local', 'network_remote', 'options', 'mtu', 'fragment_size', 'mss_fix', 'mss_fix_max',
+        'verify_remote_certificate',
         'http_proxy', 'data_ciphers', 'data_cipher_fallback',
     ]
     FIELDS_ALL = ['role', 'enabled', 'vpnid', FIELD_ID]
@@ -46,6 +47,7 @@ class Client(BaseModule):
         'mtu': 'tun_mtu',
         'fragment_size': 'fragment',
         'mss_fix': 'mssfix',
+        'mss_fix_max': 'mssfix_max',
         'key': 'tls_key',
         'verify_remote_certificate': 'remote_cert_tls',
         'http_proxy': 'http-proxy',
@@ -60,11 +62,12 @@ class Client(BaseModule):
             'mode', 'protocol', 'role', 'data_cipher_fallback',
         ],
         'select_opt_list_idx': ['log_level'],
-        'int': ['fragment_size', 'mtu'],
+        'int': ['fragment_size', 'mtu', 'mss_fix_max'],
     }
     INT_VALIDATIONS = {
         'mtu': {'min': 60, 'max': 65535},
         'fragment_size': {'min': 0, 'max': 65528},
+        'mss_fix_max': {'min': 0, 'max': 65535},
     }
     EXIST_ATTR = 'instance'
     FIELDS_DIFF_EXCLUDE = ['vpnid', 'role']

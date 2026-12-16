@@ -107,4 +107,12 @@ OPENVPN_INSTANCE_MOD_ARGS = dict(
                     'sizes such that after OpenVPN has encapsulated them, the resulting UDP packet size that '
                     'OpenVPN sends to its peer will not exceed the recommended size.'
     ),
+    mss_fix_max=dict(
+        type='str', required=False, default='', aliases=['mss_max'],
+        description='Announce to TCP sessions running over the tunnel that they should limit their send packet '
+                    'sizes such that after OpenVPN has encapsulated them, the resulting UDP packet size that '
+                    'OpenVPN sends to its peer will not exceed the specified size. '
+                    'Takes precedence over the recommended size when set. '
+                    'Requires mssfix_max support on the OPNsense side.'
+    ),
 )
