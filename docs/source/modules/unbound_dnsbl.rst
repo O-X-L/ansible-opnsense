@@ -73,7 +73,7 @@ Examples
         - name: Example
           oxlorg.opnsense.unbound_dnsbl:
             name: 'example DNS-BL'
-            providers: ['atf']
+            providers: ['sb']
             # download_urls: ['https://example.com/dns.blocklist']
             # domains_allow: ['opnsense.org', 'oxl.at']
             # domains_block: ['example.porn.org']
@@ -88,7 +88,7 @@ Examples
         - name: Adding DNS Blocklists
           oxlorg.opnsense.unbound_dnsbl:
             name: 'Provider DNS-BLs'
-            providers: ['atf', 'atl']
+            providers: ['sb', 'ag']
             domains_allow: ['site-to-exclude.com']
 
         - name: Blocking some social media for client-networks
