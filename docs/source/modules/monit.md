@@ -59,7 +59,7 @@ For basic parameters see: [Basics](https://ansible-opnsense.oxl.app/usage/2_basi
 | type      | string | false for state changes, else true                | -             | -           | One of: 'process', 'file', 'fifo', 'filesystem', 'directory', 'host', 'system', 'custom', 'network'                                                                                       |
 | pidfile   | path   | false                                           | -             | -           |                                                                                                                                                                                           |
 | match     | string | false                                           | -             | -           |                                                                                                                                                                                           |
-| path      | path   | false                                           | -             | -           | According to the service type path can be a file or a directory                                                                                                                           |
+| path      | path   | false, true if type is one of 'file', 'fifo', 'filesystem', 'directory', 'custom' | -             | -           | According to the service type path can be a file or a directory                                                                                                                           |
 | service_timeout   | path   | false                                           | -             | svc_timeout | Integer between 1 and 86400                                                                                                                                                               |
 | address   | string | false, true if type is one of 'network', 'host' | -             | -           | The target IP address for 'host' and 'network' checks                                                                                                                                     |
 | interface | string | false, true if type is one of 'network'         | -             | -           | The existing Interface for 'Network' checks. Alternative to 'address'                                                                                                                     |
@@ -253,12 +253,14 @@ For basic parameters see: [Basics](https://ansible-opnsense.oxl.app/usage/2_basi
       oxlorg.opnsense.monit_service:
         name: 'service1'
         type: 'custom'
+        path: '/usr/local/bin/service1.sh'
         start: '/usr/local/bin/test1_start.sh'
 
     - name: Changing
       oxlorg.opnsense.monit_service:
         name: 'service1'
         type: 'custom'
+        path: '/usr/local/bin/service1.sh'
         start: '/usr/local/bin/service1_start.sh'
         stop: '/usr/local/bin/service1_stop.sh'
         tests: ['test1']

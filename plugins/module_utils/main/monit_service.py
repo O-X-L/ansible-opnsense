@@ -65,6 +65,13 @@ class Service(BaseModule):
                     "a remote-host service!"
                 )
 
+            elif self.p['type'] in ['file', 'fifo', 'filesystem', 'directory', 'custom'] \
+                    and is_unset(self.p['path']):
+                self.m.fail_json(
+                    f"You need to provide a 'path' to create "
+                    f"a '{self.p['type']}' service!"
+                )
+
             if not is_unset(self.p['address']) and not is_ip(self.p['address']):
                 self.m.fail_json(
                     f"The address value '{self.p['address']}' is not a valid IP!"

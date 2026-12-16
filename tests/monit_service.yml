@@ -59,10 +59,24 @@
       register: opn14
       failed_when: not opn14.failed
 
+    - name: Adding 1 - failing because of missing path
+      oxlorg.opnsense.monit_service:
+        name: 'ANSIBLE_TEST_1_1'
+        type: "{{ item }}"
+      register: opn19
+      failed_when: not opn19.failed
+      loop:
+        - 'file'  # path
+        - 'fifo'  # path
+        - 'filesystem'  # path
+        - 'directory'  # path
+        - 'custom'  # path
+
     - name: Adding 1
       oxlorg.opnsense.monit_service:
         name: 'ANSIBLE_TEST_1_1'
         type: 'custom'
+        path: '/usr/local/bin/ansible_test_script.sh'
       register: opn4
       failed_when: >
         opn4.failed or
@@ -72,6 +86,7 @@
       oxlorg.opnsense.monit_service:
         name: 'ANSIBLE_TEST_1_1'
         type: 'custom'
+        path: '/usr/local/bin/ansible_test_script.sh'
         enabled: false
       register: opn6
       failed_when: >
@@ -83,6 +98,7 @@
       oxlorg.opnsense.monit_service:
         name: 'ANSIBLE_TEST_1_1'
         type: 'custom'
+        path: '/usr/local/bin/ansible_test_script.sh'
         enabled: false
       register: opn9
       failed_when: >
@@ -94,6 +110,7 @@
       oxlorg.opnsense.monit_service:
         name: 'ANSIBLE_TEST_1_1'
         type: 'custom'
+        path: '/usr/local/bin/ansible_test_script.sh'
       register: opn7
       failed_when: >
         opn7.failed or
@@ -176,6 +193,7 @@
       oxlorg.opnsense.monit_service:
         name: 'ANSIBLE_TEST_1_4'
         type: 'custom'
+        path: '/usr/local/bin/ansible_test_script.sh'
         depends: ['ANSIBLE_TEST_1_1']
       register: opn17
       failed_when: >
@@ -187,6 +205,7 @@
       oxlorg.opnsense.monit_service:
         name: 'ANSIBLE_TEST_1_4'
         type: 'custom'
+        path: '/usr/local/bin/ansible_test_script.sh'
         depends: ['ANSIBLE_TEST_1_1']
       register: opn18
       failed_when: >
