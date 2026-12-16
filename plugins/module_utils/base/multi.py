@@ -294,19 +294,19 @@ class MultiModule:
         return self._has_multi_crud_entries
 
     def process(self) -> None:
+        if not (self._is_multi_crud() or self._is_multi_purge()):
+            self.m.fail_json('Got invalid Mass-Management arguments!')
+
         if self.cache_existing:
             self.cache = self.callbacks.get_existing(self.meta_entry)
             self._cache_original = self.cache.copy()
 
-        if self._is_multi_purge():
-            self._purge()
-
-        elif self._is_multi_crud():
+        if self._is_multi_crud():
             self._create_update()
             self._purge_unconfigured()
 
-        else:
-            self.m.fail_json('Got invalid Mass-Management arguments!')
+        if self._is_multi_purge():
+            self._purge()
 
         if self.r['changed'] and self.p['reload']:
             self.meta_entry.reload()
@@ -540,6 +540,10 @@ class MultiModule:
             # user chose to purge_all, use a purge_filter or has provided multi_purge-entries that contain this entry
             purge_filter_all = self._has_multi_purge_filters and not self._has_multi_purge_entries
             if self.mc['purge_all'] or purge_filter_all or self._in_entries_to_purge(entry_cnf):
+                # purge_all must not delete entries that are part of the configured/desired state
+                if self.mc['purge_all'] and self._is_multi_crud() and self._in_entries_configured(entry_cnf):
+                    continue
+
                 # skip if purge_filters were provided, but do not match this entry
                 if self._has_multi_purge_filters and not self._matches_purge_filter(entry_cnf):
                     continue
