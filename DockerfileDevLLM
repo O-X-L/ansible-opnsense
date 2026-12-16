@@ -14,6 +14,7 @@ COPY ./requirements.txt /var/cache/requirements.txt
 COPY ./requirements_lint.txt /var/cache/requirements_lint.txt
 COPY ./requirements_test.txt /var/cache/requirements_test.txt
 COPY ./requirements_unittest.txt /var/cache/requirements_unittest.txt
+COPY ./docs/requirements.txt /var/cache/requirements_docs.txt
 
 ENV HISTFILE=/workspace/.bash_history \
     PATH=/home/coder/.pyvenv/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
@@ -40,6 +41,7 @@ RUN python3 -m virtualenv /home/coder/.pyvenv/ \
     && python3 -m pip install -r /var/cache/requirements.txt \
     && python3 -m pip install -r /var/cache/requirements_lint.txt \
     && python3 -m pip install -r /var/cache/requirements_test.txt \
-    && python3 -m pip install -r /var/cache/requirements_unittest.txt"
+    && python3 -m pip install -r /var/cache/requirements_unittest.txt \
+    && python3 -m pip install -r /var/cache/requirements_docs.txt"
 
 CMD ["/usr/bin/opencode"]
