@@ -8,7 +8,7 @@ from ansible_collections.oxlorg.opnsense.plugins.module_utils.base.module import
 
 
 class Prefix(BaseModule):
-    FIELD_ID = 'name'
+    DEFAULT_SEQ = 10
     CMDS = {
         'add': 'addPrefixlist',
         'del': 'delPrefixlist',
@@ -20,8 +20,10 @@ class Prefix(BaseModule):
     API_MOD = 'quagga'
     API_CONT = 'ospfsettings'
     API_CONT_REL = 'service'
-    FIELDS_CHANGE = ['seq', 'action', 'network']
-    FIELDS_ALL = [FIELD_ID, 'enabled']
+    FIELDS_CHANGE = ['action', 'network']
+    FIELDS_MATCH = ['seq', 'name']
+    FIELDS_ALL = ['enabled']
+    FIELDS_ALL.extend(FIELDS_MATCH)
     FIELDS_ALL.extend(FIELDS_CHANGE)
     INT_VALIDATIONS = {
         'seq': {'min': 10, 'max': 99},
@@ -41,10 +43,16 @@ class Prefix(BaseModule):
 
     def check(self) -> None:
         if self.p['state'] == 'present':
-            if is_unset(self.p['seq']) or is_unset(self.p['action']) or is_unset(self.p['network']):
+            if is_unset(self.p['seq']):
+                self.p['seq'] = self.DEFAULT_SEQ
+
+            if is_unset(self.p['action']) or is_unset(self.p['network']):
                 self.m.fail_json(
-                    'To create a OSPF prefix-list you need to provide its sequence-number, '
-                    'action and network!'
+                    'To create a OSPF prefix-list you need to provide its action and network!'
                 )
 
-        self._base_check()
+        match_fields = self.FIELDS_MATCH
+        if self.p.get('state') == 'absent' and is_unset(self.p['seq']):
+            match_fields = ['name']
+
+        self._base_check(match_fields=match_fields)
