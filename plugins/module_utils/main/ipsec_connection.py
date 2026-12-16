@@ -62,8 +62,8 @@ class Connection(BaseModule):
     }
     FIELDS_VALUE_MAPPING_RCV = {  # receiving
         'version': {
-            'ikev1+2': 'IKEv1+IKEv2',
-            'ikev1': 'IKEv1',
+            'ikev1+2': 'IKEv1+IKEv2 (allows deprecated IKEv1)',
+            'ikev1': 'IKEv1 (deprecated)',
             'ikev2': 'IKEv2',
         },
         'local_port': {'500': ''},

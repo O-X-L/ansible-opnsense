@@ -97,6 +97,10 @@
         reauth_seconds: 3600
         keying_tries: 5
         enabled: false
+      register: opn14
+      failed_when: >
+        opn14.failed or
+        opn14.changed
       when: not ansible_check_mode
 
     - name: Disabling 1 - nothing changed
