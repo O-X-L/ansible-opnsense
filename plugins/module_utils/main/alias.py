@@ -4,6 +4,8 @@ from ansible_collections.oxlorg.opnsense.plugins.module_utils.base.handler impor
     ModuleSoftError
 from ansible_collections.oxlorg.opnsense.plugins.module_utils.base.api import \
     Session
+from ansible_collections.oxlorg.opnsense.plugins.module_utils.helper.api import \
+    ApiResponseError
 from ansible_collections.oxlorg.opnsense.plugins.module_utils.helper.alias import \
     validate_values, filter_builtin_alias, build_updatefreq
 from ansible_collections.oxlorg.opnsense.plugins.module_utils.helper.main import \
@@ -131,6 +133,20 @@ class Alias(BaseModule):
                     f"You need to delete the current one first!",
                 verification=False,
             )
+
+    def delete(self) -> None:
+        try:
+            self._base_delete(fail_on_error=False)
+
+        except ApiResponseError as error:
+            if ' in use' in str(error):
+                self._error(
+                    msg=f"Unable to delete alias '{self.p[self.FIELD_ID]}' - {error}",
+                    verification=False,
+                )
+
+            else:
+                self.m.fail_json(str(error))
 
     def _error(self, msg: str, verification: bool = True) -> None:
         if (verification and self.fail_verify) or (not verification and self.fail_process):

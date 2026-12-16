@@ -267,15 +267,20 @@ class Session:
         self.close()
 
 
-def single_get(module: AnsibleModule, cnf: dict, timeout: float = DEFAULT_TIMEOUT) -> dict:
+def single_get(
+        module: AnsibleModule, cnf: dict, timeout: float = DEFAULT_TIMEOUT, fail_on_error: bool = True,
+) -> dict:
     with Session(module=module, timeout=timeout) as s:
-        response = s.get(cnf=cnf)
+        response = s.get(cnf=cnf, fail_on_error=fail_on_error)
 
     return response
 
 
-def single_post(module: AnsibleModule, cnf: dict, timeout: float = DEFAULT_TIMEOUT, headers: dict = None) -> dict:
+def single_post(
+        module: AnsibleModule, cnf: dict, timeout: float = DEFAULT_TIMEOUT, headers: dict = None,
+        fail_on_error: bool = True,
+) -> dict:
     with Session(module=module, timeout=timeout) as s:
-        response = s.post(cnf=cnf, headers=headers)
+        response = s.post(cnf=cnf, headers=headers, fail_on_error=fail_on_error)
 
     return response
