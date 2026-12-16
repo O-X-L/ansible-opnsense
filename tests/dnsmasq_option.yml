@@ -80,6 +80,30 @@
         opn9.failed or
         not opn9.changed
 
+    - name: Listing options for round-trip
+      oxlorg.opnsense.list:
+      register: opn_rt_list
+      when: not ansible_check_mode
+
+    - name: Assert list returns interface key instead of display name
+      ansible.builtin.assert:
+        that:
+          - (opn_rt_list.data | selectattr('description', 'equalto', 'ANSIBLE_TEST_1_1') | first).interface != 'TEST'
+      when: not ansible_check_mode
+
+    - name: Round-trip - interface key from list output is accepted
+      oxlorg.opnsense.dnsmasq_option:
+        description: 'ANSIBLE_TEST_1_1'
+        interface: "{{ (opn_rt_list.data | selectattr('description', 'equalto', 'ANSIBLE_TEST_1_1') | first).interface }}"
+        option: 211
+        value: 30
+        force: true
+      register: opn_rt
+      failed_when: >
+        opn_rt.failed or
+        opn_rt.changed
+      when: not ansible_check_mode
+
     - name: Adding mock tag
       oxlorg.opnsense.dnsmasq_tag:
         tag: 'AnsibleTest1'

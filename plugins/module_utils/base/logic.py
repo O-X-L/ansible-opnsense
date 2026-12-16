@@ -675,7 +675,7 @@ class BaseLogic:
 
             if len(existing) > 0:
                 for uuid, item in existing.items():
-                    if item[existing_field_id] == self.p[field]:
+                    if item[existing_field_id] == self.p[field] or uuid == self.p[field]:
                         self.p[set_field] = uuid
                         entry = item[existing_field_id]
                         found = True
