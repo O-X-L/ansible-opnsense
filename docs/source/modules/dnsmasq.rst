@@ -120,6 +120,8 @@ oxlorg.opnsense.dnsmasq_host
     "comments","string","false","\-","\-","A comment for your reference (not parsed)."
     "reload","boolean","false","true","\-", .. include:: ../_include/param_reload.rst
 
+If you want to mass-manage hosts (leases) - take a look at the :ref:`oxlorg.opnsense.dnsmasq_host_multi <modules_dnsmasq_host_multi>` module. It scales better for that use-case!
+
 oxlorg.opnsense.dnsmasq_range
 =================================
 
@@ -165,6 +167,8 @@ oxlorg.opnsense.dnsmasq_option
     "force","boolean","false","false","\-","Always send the option, also when the client does not ask for it in the parameter request list."
     "match_fields","list","false","['description']","\-","Fields used to match configured options with the running config. If any of those fields change, the module treats it as a new entry. 'interface' is matched by its key (e.g. 'lan'). One of: 'description', 'interface', 'option', 'option6', 'tag'"
     "reload","boolean","false","true","\-", .. include:: ../_include/param_reload.rst
+
+If you want to mass-manage options - take a look at the :ref:`oxlorg.opnsense.dnsmasq_option_multi <modules_dnsmasq_option_multi>` module. It scales better for that use-case!
 
 oxlorg.opnsense.dnsmasq_boot
 ================================
@@ -620,3 +624,132 @@ oxlorg.opnsense.dnsmasq_tag
         - name: Printing
           ansible.builtin.debug:
             var: existing_tags.data
+
+----
+
+oxlorg.opnsense.dnsmasq_host_multi
+===================================
+
+.. _modules_dnsmasq_host_multi:
+
+**STATE**: unstable
+
+**TESTS**: `Playbook <https://github.com/O-X-L/ansible-opnsense/blob/latest/tests/dnsmasq_host_multi.yml>`_
+
+This module allows you to manage multiple dnsmasq hosts (static DHCP leases).
+
+It is faster than the 'dnsmasq_host' module as it reduces the needed api/http calls.
+
+Definition
+**********
+
+See: :ref:`Mass Management Arguments <modules_multi>`
+
+Each host has the attributes as defined in the :ref:`oxlorg.opnsense.dnsmasq_host <modules_dnsmasq>` module.
+
+Examples
+********
+
+.. code-block:: yaml
+
+    - hosts: firewalls
+      connection: local
+      gather_facts: false
+      module_defaults:
+        group/oxlorg.opnsense.all:
+          firewall: 'opnsense.template.oxlorg.net'
+          api_credential_file: '/home/guy/.secret/opn.key'
+
+        oxlorg.opnsense.list:
+          target: 'dnsmasq_host'
+
+      tasks:
+        - name: Creation
+          oxlorg.opnsense.dnsmasq_host_multi:
+            hosts:
+              - description: 'DHCP client'
+                ip: '192.168.0.2'
+                hardware_addr: 'aa:aa:aa:bb:bb:bb'
+
+              - description: 'DNS entry'
+                host: 'example'
+                domain: 'template.oxlorg'
+                ip: '192.168.0.1'
+
+        - name: Change state of all
+          oxlorg.opnsense.dnsmasq_host_multi:
+            hosts:
+              - description: 'DHCP client'
+              - description: 'DNS entry'
+
+            multi_control:
+              state: 'absent'
+
+        - name: Purging all
+          oxlorg.opnsense.dnsmasq_host_multi:
+            multi_control:
+              purge_all: true
+
+----
+
+oxlorg.opnsense.dnsmasq_option_multi
+====================================
+
+.. _modules_dnsmasq_option_multi:
+
+**STATE**: unstable
+
+**TESTS**: `Playbook <https://github.com/O-X-L/ansible-opnsense/blob/latest/tests/dnsmasq_option_multi.yml>`_
+
+This module allows you to manage multiple dnsmasq DHCP options.
+
+It is faster than the 'dnsmasq_option' module as it reduces the needed api/http calls.
+
+Definition
+**********
+
+See: :ref:`Mass Management Arguments <modules_multi>`
+
+Each option has the attributes as defined in the :ref:`oxlorg.opnsense.dnsmasq_option <modules_dnsmasq>` module.
+
+Examples
+********
+
+.. code-block:: yaml
+
+    - hosts: firewalls
+      connection: local
+      gather_facts: false
+      module_defaults:
+        group/oxlorg.opnsense.all:
+          firewall: 'opnsense.template.oxlorg.net'
+          api_credential_file: '/home/guy/.secret/opn.key'
+
+        oxlorg.opnsense.list:
+          target: 'dnsmasq_option'
+
+      tasks:
+        - name: Creation
+          oxlorg.opnsense.dnsmasq_option_multi:
+            options:
+              - description: 'time-server'
+                option: 4
+                value: 'pool.ntp.org'
+
+              - description: 'tftp-server'
+                option: 66
+                value: 'tftp.example.com'
+
+        - name: Change state of all
+          oxlorg.opnsense.dnsmasq_option_multi:
+            options:
+              - description: 'time-server'
+              - description: 'tftp-server'
+
+            multi_control:
+              state: 'absent'
+
+        - name: Purging all
+          oxlorg.opnsense.dnsmasq_option_multi:
+            multi_control:
+              purge_all: true

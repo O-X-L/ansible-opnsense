@@ -71,6 +71,8 @@ oxlorg.opnsense.dhcp_reservation
     "description","string","false","","\-","Optional description"
     "reload","boolean","false","true","\-", .. include:: ../_include/param_reload.rst
 
+If you want to mass-manage reservations (leases) - take a look at the :ref:`oxlorg.opnsense.dhcp_reservation_multi <modules_dhcp_reservation_multi>` module. It scales better for that use-case!
+
 oxlorg.opnsense.dhcp_controlagent
 =================================
 
@@ -410,3 +412,68 @@ oxlorg.opnsense.dhcp_option
         - name: Show existing options
           ansible.builtin.debug:
             var: existing_entries.data
+
+----
+
+oxlorg.opnsense.dhcp_reservation_multi
+=======================================
+
+.. _modules_dhcp_reservation_multi:
+
+**STATE**: stable
+
+**TESTS**: `Playbook <https://github.com/O-X-L/ansible-opnsense/blob/latest/tests/dhcp_reservation_multi.yml>`_
+
+This module allows you to manage multiple DHCP reservations (leases).
+
+It is faster than the 'dhcp_reservation' module as it reduces the needed api/http calls.
+
+Definition
+**********
+
+See: :ref:`Mass Management Arguments <modules_multi>`
+
+Each reservation has the attributes as defined in the :ref:`oxlorg.opnsense.dhcp_reservation <modules_dhcp>` module.
+
+Examples
+********
+
+.. code-block:: yaml
+
+    - hosts: firewalls
+      connection: local
+      gather_facts: false
+      module_defaults:
+        group/oxlorg.opnsense.all:
+          firewall: 'opnsense.template.opnsense.oxl.app'
+          api_credential_file: '/home/guy/.secret/opn.key'
+
+        oxlorg.opnsense.list:
+          target: 'dhcp_reservation'
+
+      tasks:
+        - name: Creation
+          oxlorg.opnsense.dhcp_reservation_multi:
+            reservations:
+              - ip: '192.168.0.10'
+                subnet: '192.168.0.0/24'
+                mac: 'aa:aa:aa:bb:bb:bb'
+
+              - ip: '192.168.0.11'
+                subnet: '192.168.0.0/24'
+                mac: 'aa:aa:aa:bb:bb:cc'
+                hostname: 'printer'
+
+        - name: Change state of all
+          oxlorg.opnsense.dhcp_reservation_multi:
+            reservations:
+              - ip: '192.168.0.10'
+              - ip: '192.168.0.11'
+
+            multi_control:
+              state: 'absent'
+
+        - name: Purging all
+          oxlorg.opnsense.dhcp_reservation_multi:
+            multi_control:
+              purge_all: true

@@ -905,12 +905,9 @@
         state: 'absent'
 
     - name: Cleanup DHCP-reservations
-      oxlorg.opnsense.dhcp_reservation:
-        ip: "{{ item }}"
-        state: 'absent'
-      loop:
-        - '192.168.69.76'
-        - '192.168.69.86'
+      oxlorg.opnsense.dhcp_reservation_multi:
+        multi_control:
+          purge_all: true
 
     - name: Cleanup DHCP-Controlagent
       oxlorg.opnsense.dhcp_controlagent:
@@ -1155,12 +1152,9 @@
         - 'test2.oxlorg'
 
     - name: Cleanup dnsmasq Host
-      oxlorg.opnsense.dnsmasq_host:
-        description: '{{ item }}'
-        state: 'absent'
-      loop:
-        - 'ANSIBLE_TEST_1_1'
-        - 'ANSIBLE_TEST_1_2'
+      oxlorg.opnsense.dnsmasq_host_multi:
+        multi_control:
+          purge_all: true
 
     - name: Cleanup dnsmasq Range
       oxlorg.opnsense.dnsmasq_range:
@@ -1171,12 +1165,9 @@
         - 'ANSIBLE_TEST_1_2'
 
     - name: Cleanup dnsmasq Option
-      oxlorg.opnsense.dnsmasq_option:
-        description: '{{ item }}'
-        state: 'absent'
-      loop:
-        - 'ANSIBLE_TEST_1_1'
-        - 'ANSIBLE_TEST_1_2'
+      oxlorg.opnsense.dnsmasq_option_multi:
+        multi_control:
+          purge_all: true
 
     - name: Cleanup dnsmasq Boot
       oxlorg.opnsense.dnsmasq_boot:
