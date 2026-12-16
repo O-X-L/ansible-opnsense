@@ -38,6 +38,12 @@ def run_module():
             type='int', required=False, aliases=['local_as_number'],
             description='Optional local AS to present to this specific neighbor.'
         ),
+        local_as_options=dict(
+            type='str', required=False, default='',
+            choices=['', 'no-prepend', 'no-prepend replace-as'],
+            description="Options for the local AS, only valid together with 'local_as'. "
+                        "'no-prepend' = no-prepend, 'no-prepend replace-as' = no-prepend replace-as"
+        ),
         remote_as_mode=dict(
             type='str', required=False, aliases=['as_mode'],
             choices=['internal', 'external'],

@@ -4,6 +4,7 @@ from ansible_collections.oxlorg.opnsense.plugins.module_utils.test.testdata.base
 
 INTERFACES = {'': 'none', 'lan': 'LAN', 'wan': 'WAN', 'opt1': 'DMZ'}
 AS_MODES = ['', 'internal', 'external']
+LOCAL_AS_OPTIONS = ['', 'no-prepend', 'no-prepend replace-as']
 FAMILIES = ['ipv4', 'ipv6']
 REMOVE_PRIVATE_AS = [
     '', 'remove-private-AS', 'remove-private-AS all', 'remove-private-AS replace-AS',
@@ -27,7 +28,7 @@ GENERAL = {
 
 NEIGHBOR_1 = {
     'enabled': '1', 'description': 'ANSIBLE_TEST_1_1', 'address': '10.0.0.1', 'family': 'ipv4',
-    'remote_as_mode': '', 'remoteas': '64496', 'localas': '', 'password': '', 'weight': '', 'localip': '',
+    'remote_as_mode': '', 'remoteas': '64496', 'localas': '', 'localasoptions': '', 'password': '', 'weight': '', 'localip': '',
     'updatesource': '', 'linklocalinterface': '', 'nexthopself': '0', 'nexthopselfall': '0', 'multihop': '0',
     'rrclient': '0', 'soft_reconfiguration_inbound': '0', 'bfd': '0', 'bfd_strict': '0', 'keepalive': '60',
     'holddown': '180', 'connecttimer': '', 'defaultoriginate': '0', 'asoverride': '0', 'removeprivateas': '',
@@ -114,6 +115,9 @@ class Testdata_26_7_7(MockOPNsenseController):
         self._validate_selection(validations, 'neighbor.family', FAMILIES, neighbor.get('family', ''), multiple=True)
         self._validate_selection(validations, 'neighbor.remote_as_mode', AS_MODES, neighbor.get('remote_as_mode', ''))
         self._validate_selection(
+            validations, 'neighbor.localasoptions', LOCAL_AS_OPTIONS, neighbor.get('localasoptions', ''),
+        )
+        self._validate_selection(
             validations, 'neighbor.removeprivateas', REMOVE_PRIVATE_AS, neighbor.get('removeprivateas', ''),
         )
         self._validate_selection(validations, 'neighbor.allowas_in', ALLOW_AS_IN, neighbor.get('allowas_in', ''))
@@ -139,6 +143,7 @@ class Testdata_26_7_7(MockOPNsenseController):
         entry = deepcopy(neighbor)
         entry['family'] = self._selection(FAMILIES, neighbor['family'])
         entry['remote_as_mode'] = self._selection(AS_MODES, neighbor['remote_as_mode'])
+        entry['localasoptions'] = self._selection(LOCAL_AS_OPTIONS, neighbor['localasoptions'])
         entry['updatesource'] = self._selection(INTERFACES, neighbor['updatesource'])
         entry['linklocalinterface'] = self._selection(INTERFACES, neighbor['linklocalinterface'])
         entry['removeprivateas'] = self._selection(REMOVE_PRIVATE_AS, neighbor['removeprivateas'])

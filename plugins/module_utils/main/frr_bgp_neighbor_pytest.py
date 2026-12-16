@@ -11,7 +11,7 @@ from ansible_collections.oxlorg.opnsense.plugins.module_utils.test.testdata.frr_
 # the neighbor seeded in the testdata, as a user would declare it
 PARAMS = dict(
     description='ANSIBLE_TEST_1_1', match_fields=['description'], state='present', enabled=True, reload=True,
-    ip='10.0.0.1', as_number=64496, local_as=None, remote_as_mode=None, password=None, weight=None,
+    ip='10.0.0.1', as_number=64496, local_as=None, local_as_options='', remote_as_mode=None, password=None, weight=None,
     local_ip=None, source_int=None, ipv6_link_local_int=None, next_hop_self=False, next_hop_self_all=False,
     multi_hop=False, family=None, multi_protocol=None, rrclient=False, soft_reconfiguration_inbound=False,
     bfd=False, bfd_strict=False, send_default_route=False, as_override=False, remove_private_as='',
@@ -21,7 +21,8 @@ PARAMS = dict(
 )
 # the options os-frr 2.0 added to a neighbor
 OPTIONS = dict(
-    local_as=64499, soft_reconfiguration_inbound=True, bfd=True, bfd_strict=True, remove_private_as='replace_all',
+    local_as=64499, local_as_options='no-prepend replace-as', soft_reconfiguration_inbound=True,
+    bfd=True, bfd_strict=True, remove_private_as='replace_all',
     allow_as_in='3', attribute_unchanged='next-hop', capabilities=['extended-nexthop', 'fqdn'],
     peer_group='ANSIBLE_TEST_PG',
 )
@@ -62,6 +63,7 @@ def test_frr_bgp_neighbor_add_with_options(mocker):
     assert [call[0] for call in testdata.mutations()] == ['add', 'reconfigure']
     posted = testdata.mutations()[0][1]
     assert str(posted['localas']) == '64499'
+    assert posted['localasoptions'] == 'no-prepend replace-as'
     assert str(posted['soft_reconfiguration_inbound']) == '1'
     assert str(posted['bfd_strict']) == '1'
     # the API stores the FRR command-argument, the module shows the option-name
@@ -77,7 +79,12 @@ def test_frr_bgp_neighbor_add_with_options(mocker):
     assert len(testdata.mutations()) == 2
 
 
-@pytest.mark.parametrize('changed', [{k: v} if k != 'bfd_strict' else {'bfd': True, k: v} for k, v in OPTIONS.items()])
+@pytest.mark.parametrize('changed', [
+    {'bfd': True, 'bfd_strict': True} if k == 'bfd_strict'
+    else {'local_as': 64499, 'local_as_options': v} if k == 'local_as_options'
+    else {k: v}
+    for k, v in OPTIONS.items()
+])
 def test_frr_bgp_neighbor_change_option(mocker, changed: dict):
     testdata = _mock(mocker)
     result = _run({**PARAMS, **changed})
@@ -101,6 +108,14 @@ def test_frr_bgp_neighbor_bfd_strict_without_bfd(mocker):
     assert len(testdata.calls) == 0
 
 
+def test_frr_bgp_neighbor_local_as_options_without_local_as(mocker):
+    testdata = _mock(mocker)
+    with pytest.raises(AnsibleError, match='local_as_options'):
+        _run({**PARAMS, 'local_as_options': 'no-prepend'})
+
+    assert len(testdata.calls) == 0
+
+
 def test_frr_bgp_neighbor_check_mode(mocker):
     testdata = _mock(mocker)
     result = _run({**PARAMS, **OPTIONS}, check_mode=True)
@@ -120,6 +135,7 @@ def test_frr_bgp_neighbor_list(mocker):
     assert existing[0]['remove_private_as'] == 'replace_all'
     assert existing[0]['capabilities'] == ['extended-nexthop', 'fqdn']
     assert existing[0]['soft_reconfiguration_inbound'] is True
+    assert existing[0]['local_as_options'] == 'no-prepend replace-as'
     assert len(testdata.mutations()) == 2
 
 

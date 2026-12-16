@@ -20,7 +20,7 @@ class Neighbor(BaseModule):
     API_CONT = 'bgp'
     API_CONT_REL = 'service'
     FIELDS_CHANGE = [
-        'ip', 'as_number', 'local_as', 'family', 'password', 'weight', 'local_ip', 'source_int',
+        'ip', 'as_number', 'local_as', 'local_as_options', 'family', 'password', 'weight', 'local_ip', 'source_int',
         'ipv6_link_local_int', 'next_hop_self', 'next_hop_self_all',
         'multi_hop', 'rrclient', 'soft_reconfiguration_inbound', 'bfd', 'bfd_strict',
         'send_default_route', 'as_override', 'remove_private_as', 'allow_as_in',
@@ -34,6 +34,7 @@ class Neighbor(BaseModule):
     FIELDS_TRANSLATE = {
         'as_number': 'remoteas',
         'local_as': 'localas',
+        'local_as_options': 'localasoptions',
         'ip': 'address',
         'local_ip': 'localip',
         'source_int': 'updatesource',
@@ -62,8 +63,8 @@ class Neighbor(BaseModule):
         ],
         'select': [
             'source_int', 'ipv6_link_local_int', 'prefix_list_in', 'prefix_list_out',
-            'route_map_in', 'route_map_out', 'remote_as_mode', 'remove_private_as', 'allow_as_in',
-            'attribute_unchanged', 'peer_group',
+            'route_map_in', 'route_map_out', 'remote_as_mode', 'local_as_options',
+            'remove_private_as', 'allow_as_in', 'attribute_unchanged', 'peer_group',
         ],
         'list': ['family', 'capabilities'],
     }
@@ -111,6 +112,9 @@ class Neighbor(BaseModule):
 
             if self.p['bfd_strict'] and not self.p['bfd']:
                 self.m.fail_json("The option 'bfd_strict' requires 'bfd' to be enabled!")
+
+            if self.p['local_as_options'] and not self.p['local_as']:
+                self.m.fail_json("The option 'local_as_options' requires 'local_as' to be set!")
 
             self._set_family()
 

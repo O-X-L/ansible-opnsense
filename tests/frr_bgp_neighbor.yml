@@ -449,6 +449,7 @@
         as_number: 64496
         ip: '10.0.4.1'
         local_as: 64499
+        local_as_options: 'no-prepend replace-as'
         soft_reconfiguration_inbound: true
         bfd: true
         bfd_strict: true
@@ -469,6 +470,7 @@
         as_number: 64496
         ip: '10.0.4.1'
         local_as: 64499
+        local_as_options: 'no-prepend replace-as'
         soft_reconfiguration_inbound: true
         bfd: true
         bfd_strict: true
