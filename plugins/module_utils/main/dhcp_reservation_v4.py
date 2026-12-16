@@ -34,8 +34,11 @@ class ReservationV4(BaseModule):
     }
     EXIST_ATTR = 'reservation'
 
-    def __init__(self, module: AnsibleModule, result: dict, session: Session = None, fail: dict = None):
-        BaseModule.__init__(self=self, m=module, r=result, s=session, f=fail)
+    def __init__(
+            self, module: AnsibleModule, result: dict, multi: dict = None,
+            session: Session = None, fail: dict = None,
+    ):
+        BaseModule.__init__(self=self, m=module, r=result, s=session, f=fail, multi=multi)
         self.reservation = {}
         self.existing_reservations = None
         self.existing_subnets = None
@@ -70,6 +73,9 @@ class ReservationV4(BaseModule):
         return False
 
     def _search_subnets(self):
+        if self.existing_subnets is not None:
+            return
+
         self.existing_subnets = self.s.get(cnf={
             **self.call_cnf, **{'command': 'searchSubnet'}
         })['rows']

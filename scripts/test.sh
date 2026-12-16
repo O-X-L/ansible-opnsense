@@ -213,6 +213,7 @@ run_test_soft 'dhcp_ha_peer' 1
 run_test_soft 'dhcp_controlagent' 1
 run_test_soft 'dhcp_subnet' 1
 run_test_soft 'dhcp_reservation' 1
+run_test_soft 'dhcp_reservation_multi' 1
 run_test_soft 'dhcp_option' 1
 run_test_soft 'dhcp_ddns' 1
 run_test_soft 'acme_general' 1
@@ -241,8 +242,10 @@ run_test_soft 'neighbor' 1
 run_test_soft 'dnsmasq_general' 1
 run_test_soft 'dnsmasq_domain' 1
 run_test_soft 'dnsmasq_host' 1
+run_test_soft 'dnsmasq_host_multi' 1
 run_test_soft 'dnsmasq_range' 1
 run_test_soft 'dnsmasq_option' 1
+run_test_soft 'dnsmasq_option_multi' 1
 run_test_soft 'dnsmasq_boot' 1
 run_test_soft 'dnsmasq_tag' 1
 run_test_soft 'haproxy_cpu' 1

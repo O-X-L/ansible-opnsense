@@ -1,0 +1,123 @@
+---
+
+- name: Testing dnsmasq host multi
+  hosts: localhost
+  gather_facts: no
+  module_defaults:
+    group/oxlorg.opnsense.all:
+      firewall: "{{ lookup('ansible.builtin.env', 'TEST_FIREWALL') }}"
+      api_credential_file: "{{ lookup('ansible.builtin.env', 'TEST_API_KEY') }}"
+      ssl_verify: false
+
+    oxlorg.opnsense.list:
+      target: 'dnsmasq_host'
+
+    oxlorg.opnsense.dnsmasq_host_multi:
+      multi_control:
+        fail_verify: true
+        fail_process: true
+
+  environment:
+    HTTPS_PROXY: "{{ lookup('ansible.builtin.env', 'TEST_PROXY') | default('') }}"
+
+  tasks:
+    - name: Removing - do not exist
+      oxlorg.opnsense.dnsmasq_host_multi:
+        hosts:
+          - description: 'ANSIBLE_TEST_2_1'
+          - description: 'ANSIBLE_TEST_2_2'
+        multi_control:
+          state: 'absent'
+      register: opn_pre
+      failed_when: >
+        opn_pre.failed or
+        opn_pre.changed
+
+    - name: Adding
+      oxlorg.opnsense.dnsmasq_host_multi:
+        hosts:
+          - description: 'ANSIBLE_TEST_2_1'
+            ip: '192.168.1.99'
+            hardware_addr: '00:11:22:33:44:55'
+            comments: 'DHCP Client'
+          - description: 'ANSIBLE_TEST_2_2'
+            host: server
+            domain: example.com
+            ip: '192.168.1.10'
+            comments: 'DNS Entry'
+      register: opn1
+      failed_when: >
+        opn1.failed or
+        not opn1.changed
+
+    - name: Listing
+      oxlorg.opnsense.list:
+      register: opn1_list
+      failed_when: >
+        'data' not in opn1_list or
+        opn1_list.data | length != 2
+      when: not ansible_check_mode
+
+    - name: Changing
+      oxlorg.opnsense.dnsmasq_host_multi:
+        hosts:
+          - description: 'ANSIBLE_TEST_2_1'
+            ip: '192.168.1.99'
+            hardware_addr: '00:11:22:33:44:55'
+            lease_time: 3600
+      register: opn2
+      failed_when: >
+        opn2.failed or
+        not opn2.changed
+      when: not ansible_check_mode
+
+    - name: Nothing changed
+      oxlorg.opnsense.dnsmasq_host_multi:
+        hosts:
+          - description: 'ANSIBLE_TEST_2_1'
+            ip: '192.168.1.99'
+            hardware_addr: '00:11:22:33:44:55'
+            lease_time: 3600
+      register: opn3
+      failed_when: >
+        opn3.failed or
+        opn3.changed
+      when: not ansible_check_mode
+
+    - name: Removing single
+      oxlorg.opnsense.dnsmasq_host_multi:
+        hosts:
+          - description: 'ANSIBLE_TEST_2_2'
+        multi_control:
+          state: 'absent'
+      register: opn4
+      failed_when: >
+        opn4.failed or
+        not opn4.changed
+      when: not ansible_check_mode
+
+    - name: Listing
+      oxlorg.opnsense.list:
+      register: opn4_list
+      failed_when: >
+        'data' not in opn4_list or
+        opn4_list.data | length != 1
+      when: not ansible_check_mode
+
+    - name: Purging all
+      oxlorg.opnsense.dnsmasq_host_multi:
+        multi_control:
+          purge_all: true
+      register: opn5
+      failed_when: >
+        opn5.failed or
+        not opn5.changed
+      when: not ansible_check_mode
+
+    - name: Listing
+      oxlorg.opnsense.list:
+      register: opn_clean1
+      failed_when: >
+        'data' not in opn_clean1 or
+        opn_clean1.data | length != 0
+      when: not ansible_check_mode

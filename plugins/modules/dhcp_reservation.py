@@ -14,7 +14,9 @@ from ansible_collections.oxlorg.opnsense.plugins.module_utils.base.handler impor
 try:
     from ansible_collections.oxlorg.opnsense.plugins.module_utils.base.wrapper import module_wrapper
     from ansible_collections.oxlorg.opnsense.plugins.module_utils.defaults.main import \
-        OPN_MOD_ARGS, STATE_MOD_ARG, RELOAD_MOD_ARG
+        OPN_MOD_ARGS, RELOAD_MOD_ARG
+    from ansible_collections.oxlorg.opnsense.plugins.module_utils.defaults.dhcp import \
+        DHCP_RESERVATION_MOD_ARGS
     from ansible_collections.oxlorg.opnsense.plugins.module_utils.main.dhcp_reservation_v4 import ReservationV4
 
 except MODULE_EXCEPTIONS:
@@ -27,26 +29,8 @@ except MODULE_EXCEPTIONS:
 
 def run_module():
     module_args = dict(
-        ip=dict(
-            type='str', required=True, aliases=['ip_address'],
-            description='IP address to offer to the client',
-        ),
-        mac=dict(
-            type='str', required=False, aliases=['mac_address'],
-            description='MAC/Ether address of the client in question',
-        ),
-        subnet=dict(
-            type='str', required=False,
-            description='Subnet this reservation belongs to',
-        ),
-        hostname=dict(
-            type='str', required=False,
-            description='Offer a hostname to the client',
-        ),
-        description=dict(type='str', required=False, aliases=['desc']),
-        ipv=dict(type='int', required=False, default=4, choices=[4, 6], aliases=['ip_version']),
+        **DHCP_RESERVATION_MOD_ARGS,
         **RELOAD_MOD_ARG,
-        **STATE_MOD_ARG,
         **OPN_MOD_ARGS,
     )
 

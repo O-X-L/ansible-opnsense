@@ -148,8 +148,10 @@ action_groups:
     - oxlorg.opnsense.dnsmasq_general
     - oxlorg.opnsense.dnsmasq_domain
     - oxlorg.opnsense.dnsmasq_host
+    - oxlorg.opnsense.dnsmasq_host_multi
     - oxlorg.opnsense.dnsmasq_range
     - oxlorg.opnsense.dnsmasq_option
+    - oxlorg.opnsense.dnsmasq_option_multi
     - oxlorg.opnsense.dnsmasq_boot
     - oxlorg.opnsense.dnsmasq_tag
   dhcrelay:
@@ -157,6 +159,7 @@ action_groups:
     - oxlorg.opnsense.dhcrelay_relay
   dhcp:
     - oxlorg.opnsense.dhcp_reservation
+    - oxlorg.opnsense.dhcp_reservation_multi
     - oxlorg.opnsense.dhcp_controlagent
     - oxlorg.opnsense.dhcp_general
     - oxlorg.opnsense.dhcp_subnet
