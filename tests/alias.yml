@@ -286,6 +286,26 @@
         - ['aa:bb:cc:dd:ee:']
         - ['aa:']
 
+    # asn
+
+    - name: Adding asn
+      oxlorg.opnsense.alias:
+        name: 'ANSIBLE_TEST_1_2_ASN1'
+        type: 'asn'
+        content: '64512'
+
+    - name: Adding invalid asn
+      oxlorg.opnsense.alias:
+        name: 'ANSIBLE_TEST_1_2_ASN2'
+        type: 'asn'
+        content: "{{ item }}"
+      register: opnasn1
+      failed_when: not opnasn1.failed
+      loop:
+        - ['0']
+        - ['4294967297']
+        - ['asn1']
+
     # urls
 
     - name: Adding url
@@ -491,6 +511,8 @@
         - 'ANSIBLE_TEST_1_2_URL1'
         - 'ANSIBLE_TEST_1_2_URL2'
         - 'ANSIBLE_TEST_1_2_URL3'
+        - 'ANSIBLE_TEST_1_2_ASN2'
+        - 'ANSIBLE_TEST_1_2_ASN1'
         - 'ANSIBLE_TEST_1_2_PORT5'
         - 'ANSIBLE_TEST_1_2_PORT1'
         - 'ANSIBLE_TEST_1_2_PORT2'
