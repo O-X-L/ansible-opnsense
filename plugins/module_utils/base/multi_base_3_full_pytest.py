@@ -7,7 +7,8 @@ from ansible_collections.oxlorg.opnsense.plugins.module_utils.test.util_pytest i
 from ansible_collections.oxlorg.opnsense.plugins.module_utils.test.testdata.base_testdata import GenericTestdata
 
 
-# todo: add tests for create/update/partial-deletion & purge delete/disable
+# create/update/partial-deletion are covered in test_multi_full_create
+# purge delete/disable are covered in test_multi_full_purge
 
 
 BASE_PARAMS = dict(
@@ -335,3 +336,105 @@ def test_multi_full_create(mocker, mc, entry_args):
     mm.process()
 
     assert len(testdata.state) == 0
+
+
+def test_multi_full_purge(mocker):
+    log_test('multi-full-purge')
+
+    testdata = GenericTestdata()
+    pytest_mock_http_responses(
+        mocker=mocker,
+        handler=testdata,
+    )
+
+    from ansible_collections.oxlorg.opnsense.plugins.module_utils.base.multi import build_multi_mod_args, \
+        MultiModule
+
+    ### CREATE ###
+    am = MockAnsibleModuleWarnException()
+    am.params = get_ansible_module_multi_params()
+    am.params['multi'] = [
+        {**PARAM_ENTRY_DEFAULTS, 'p1': 'test1', 'p2': 'a'},
+        {**PARAM_ENTRY_DEFAULTS, 'p1': 'test2', 'p2': 'b'},
+        {**PARAM_ENTRY_DEFAULTS, 'p1': 'test3', 'p2': 'c'},
+    ]
+    am.params = {**PARAM_DEFAULTS, **am.params}
+
+    mm = MultiModule(
+        module=am,
+        result=ANSIBLE_RESULT,
+        entry_args=BASE_PARAMS,
+        kind='test',
+        obj=MockOPNsenseModuleMulti,
+    )
+    mm.process()
+
+    assert len(testdata.state) == 3
+
+    ### PURGE DELETE via multi_purge-entries ###
+    am.params = get_ansible_module_multi_params()
+    am.params['multi_purge'] = [
+        {**PARAM_ENTRY_DEFAULTS, 'p1': 'test1'},
+    ]
+    am.params = {**PARAM_DEFAULTS, **am.params}
+
+    res = dict(changed=False, diff={'before': {}, 'after': {}})
+    mm = MultiModule(
+        module=am,
+        result=res,
+        entry_args=BASE_PARAMS,
+        kind='test',
+        obj=MockOPNsenseModuleMulti,
+    )
+    mm.process()
+
+    assert res['changed']
+    assert len(testdata.state) == 2
+    assert 'test1' not in [e['p1'] for e in testdata.state.values()]
+
+    ### PURGE DISABLE via multi_purge-entries ###
+    am.params = get_ansible_module_multi_params()
+    am.params['multi_purge'] = [
+        {**PARAM_ENTRY_DEFAULTS, 'p1': 'test2'},
+    ]
+    am.params['multi_control'] = {**am.params['multi_control'], 'purge_action': 'disable'}
+    am.params = {**PARAM_DEFAULTS, **am.params}
+
+    res = dict(changed=False, diff={'before': {}, 'after': {}})
+    mm = MultiModule(
+        module=am,
+        result=res,
+        entry_args=BASE_PARAMS,
+        kind='test',
+        obj=MockOPNsenseModuleMulti,
+    )
+    mm.process()
+
+    assert res['changed']
+    assert len(testdata.state) == 2
+    for e in testdata.state.values():
+        if e['p1'] == 'test2':
+            assert str(e['enabled']) == '0'
+
+        else:
+            assert str(e['enabled']) == '1'
+
+    ### PURGE DELETE via purge_filter ###
+    am.params = get_ansible_module_multi_params()
+    am.params['multi_control'] = {**am.params['multi_control'], 'purge_filter': {'p2': 'c'}}
+    am.params = {**PARAM_DEFAULTS, **am.params}
+
+    res = dict(changed=False, diff={'before': {}, 'after': {}})
+    mm = MultiModule(
+        module=am,
+        result=res,
+        entry_args=BASE_PARAMS,
+        kind='test',
+        obj=MockOPNsenseModuleMulti,
+    )
+    mm.process()
+
+    assert res['changed']
+    assert len(testdata.state) == 1
+    assert 'test3' not in [e['p1'] for e in testdata.state.values()]
+    assert 'test2' in [e['p1'] for e in testdata.state.values()]  # disabled, but still present

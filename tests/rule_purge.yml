@@ -215,6 +215,73 @@
         opn9.data | length != 1
       when: not ansible_check_mode
 
+    - name: Adding rules without API-only field
+      oxlorg.opnsense.rule_multi:
+        rules:
+          - name: 'ANSIBLE_TEST_4_1'
+            source_net: '192.168.1.0/24'
+            action: 'pass'
+          - name: 'ANSIBLE_TEST_4_2'
+            source_net: '192.168.2.0/24'
+            action: 'block'
+          - name: 'ANSIBLE_TEST_4_3'
+            source_net: '192.168.3.0/24'
+            action: 'block'
+      when: not ansible_check_mode
+
+    - name: Filtered purge on missing field (inverted)
+      oxlorg.opnsense.rule_multi:
+        multi_control:
+          purge_filter:
+            is_automatic: true
+          purge_filter_invert: true
+      when: not ansible_check_mode
+      register: opn_missing_inv
+      failed_when: >
+        opn_missing_inv.failed or
+        not opn_missing_inv.changed
+
+    - name: Listing rules (missing-field inverted purge)
+      oxlorg.opnsense.list:
+      register: opn_missing_list
+      failed_when: >
+        'data' not in opn_missing_list or
+        opn_missing_list.data | length != 0
+      when: not ansible_check_mode
+
+    - name: Adding rules without API-only field (again)
+      oxlorg.opnsense.rule_multi:
+        rules:
+          - name: 'ANSIBLE_TEST_4_1'
+            source_net: '192.168.1.0/24'
+            action: 'pass'
+          - name: 'ANSIBLE_TEST_4_2'
+            source_net: '192.168.2.0/24'
+            action: 'block'
+          - name: 'ANSIBLE_TEST_4_3'
+            source_net: '192.168.3.0/24'
+            action: 'block'
+      when: not ansible_check_mode
+
+    - name: Filtered purge on missing field (non-inverted) - nothing matches
+      oxlorg.opnsense.rule_multi:
+        multi_control:
+          purge_filter:
+            is_automatic: true
+      when: not ansible_check_mode
+      register: opn_missing
+      failed_when: >
+        opn_missing.failed or
+        opn_missing.changed
+
+    - name: Listing rules (missing-field non-inverted purge)
+      oxlorg.opnsense.list:
+      register: opn_missing_list2
+      failed_when: >
+        'data' not in opn_missing_list2 or
+        opn_missing_list2.data | length != 3
+      when: not ansible_check_mode
+
     - name: Purge ALL
       oxlorg.opnsense.rule_multi:
         multi_control:
