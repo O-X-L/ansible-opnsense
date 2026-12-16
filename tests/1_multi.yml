@@ -563,6 +563,34 @@
         opn19.data | length != 4
       when: not ansible_check_mode
 
+    - name: Adding a new alias & Purging all in the same run
+      oxlorg.opnsense.alias_multi:
+        aliases:
+          - name: 'ANSIBLE_TEST_0_NEW'
+            type: 'host'
+            content: '192.168.99.1'
+        multi_control:
+          purge_all: true
+      register: opn_purge_add
+      failed_when: >
+        opn_purge_add.failed or
+        not opn_purge_add.changed
+      when: not ansible_check_mode
+
+    - name: Checking count after purge_all + add
+      oxlorg.opnsense.list:
+      register: opn_purge_add_cnt
+      failed_when: >
+        'data' not in opn_purge_add_cnt or
+        opn_purge_add_cnt.data | length != 1
+      when: not ansible_check_mode
+
+    - name: Verifying the new alias was created
+      ansible.builtin.assert:
+        that:
+          - opn_purge_add_cnt.data | selectattr('name', 'equalto', 'ANSIBLE_TEST_0_NEW') | list | length == 1
+      when: not ansible_check_mode
+
     - name: Purging all
       oxlorg.opnsense.alias_multi:
         multi_control:

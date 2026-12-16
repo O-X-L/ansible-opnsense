@@ -322,9 +322,26 @@ def test_multi_full_create(mocker, mc, entry_args):
     assert 'test2' not in [e['p1'] for e in entries]
     check2(entries)
 
-    ### PURGE ALL ###
+    ### PURGE ALL - with configured entries (must be kept) ###
     am.params['multi_control']['purge_unconfigured'] = False
     am.params['multi_control']['purge_all'] = True
+
+    mm = MultiModule(
+        module=am,
+        result=ANSIBLE_RESULT,
+        entry_args=entry_args,
+        kind='test',
+        obj=MockOPNsenseModuleMulti,
+    )
+    mm.process()
+
+    # configured entries must not be purged
+    entries = list(testdata.state.values())
+    assert len(entries) == 3
+    check2(entries)
+
+    ### PURGE ALL - without configured entries (must purge everything) ###
+    am.params['multi'] = []
 
     mm = MultiModule(
         module=am,
@@ -438,3 +455,63 @@ def test_multi_full_purge(mocker):
     assert len(testdata.state) == 1
     assert 'test3' not in [e['p1'] for e in testdata.state.values()]
     assert 'test2' in [e['p1'] for e in testdata.state.values()]  # disabled, but still present
+
+
+def test_multi_full_purge_all_with_new_entry(mocker):
+    log_test('multi-full-purge-all-with-new-entry')
+
+    testdata = GenericTestdata()
+    pytest_mock_http_responses(
+        mocker=mocker,
+        handler=testdata,
+    )
+
+    from ansible_collections.oxlorg.opnsense.plugins.module_utils.base.multi import build_multi_mod_args, \
+        MultiModule
+
+    ### CREATE existing entries ###
+    am = MockAnsibleModuleWarnException()
+    am.params = get_ansible_module_multi_params()
+    am.params['multi'] = [
+        {**PARAM_ENTRY_DEFAULTS, 'p1': 'existing1', 'p2': 'a'},
+        {**PARAM_ENTRY_DEFAULTS, 'p1': 'existing2', 'p2': 'b'},
+    ]
+    am.params = {**PARAM_DEFAULTS, **am.params}
+
+    mm = MultiModule(
+        module=am,
+        result=ANSIBLE_RESULT,
+        entry_args=BASE_PARAMS,
+        kind='test',
+        obj=MockOPNsenseModuleMulti,
+    )
+    mm.process()
+
+    assert len(testdata.state) == 2
+
+    ### PURGE ALL + brand-new entry in the same run ###
+    am.params = get_ansible_module_multi_params()
+    am.params['multi'] = [
+        {**PARAM_ENTRY_DEFAULTS, 'p1': 'existing1', 'p2': 'a'},
+        {**PARAM_ENTRY_DEFAULTS, 'p1': 'newentry', 'p2': 'c'},
+    ]
+    am.params['multi_control'] = {**am.params['multi_control'], 'purge_all': True}
+    am.params = {**PARAM_DEFAULTS, **am.params}
+
+    res = dict(changed=False, diff={'before': {}, 'after': {}})
+    mm = MultiModule(
+        module=am,
+        result=res,
+        entry_args=BASE_PARAMS,
+        kind='test',
+        obj=MockOPNsenseModuleMulti,
+    )
+    mm.process()
+
+    # the new entry must have been created, the configured one kept, the unconfigured one purged
+    names = [e['p1'] for e in testdata.state.values()]
+    assert res['changed']
+    assert len(testdata.state) == 2
+    assert 'newentry' in names
+    assert 'existing1' in names
+    assert 'existing2' not in names
