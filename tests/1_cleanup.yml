@@ -1257,17 +1257,6 @@
         - 'stats_admins'
         - 'stats_monitor'
 
-    - name: Cleanup HAProxy ACLs
-      oxlorg.opnsense.haproxy_acl:
-        name: "{{ item }}"
-        state: 'absent'
-      loop:
-        - 'ANSIBLE_TEST_1_1'
-        - 'ANSIBLE_TEST_1_2'
-        - 'ANSIBLE_TEST_1_3'
-        - 'ANSIBLE_TEST_1_4'
-        - 'ANSIBLE_TEST_ACL_1'
-
     - name: Cleanup HAProxy Actions
       oxlorg.opnsense.haproxy_action:
         name: "{{ item }}"
@@ -1280,6 +1269,17 @@
         - 'ANSIBLE_TEST_1_5'
         - 'ANSIBLE_TEST_FCGI_ACTION_1'
         - 'ANSIBLE_TEST_FCGI_ACTION_2'
+
+    - name: Cleanup HAProxy ACLs
+      oxlorg.opnsense.haproxy_acl:
+        name: "{{ item }}"
+        state: 'absent'
+      loop:
+        - 'ANSIBLE_TEST_1_1'
+        - 'ANSIBLE_TEST_1_2'
+        - 'ANSIBLE_TEST_1_3'
+        - 'ANSIBLE_TEST_1_4'
+        - 'ANSIBLE_TEST_ACL_1'
 
     - name: Cleanup HAProxy Lua scripts
       oxlorg.opnsense.haproxy_lua:
