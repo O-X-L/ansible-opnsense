@@ -1,3 +1,5 @@
+from time import sleep
+
 from ansible.module_utils.basic import AnsibleModule
 
 from ansible_collections.oxlorg.opnsense.plugins.module_utils.helper.main import \
@@ -11,6 +13,10 @@ class Package:
     API_MOD = 'core'
     API_CONT = 'firmware'
     TIMEOUT = 60.0
+
+    # try to validate package-state for 10s
+    VALIDATE_TRIES = 10
+    VALIDATE_INTERVAL_SEC = 1
 
     def __init__(self, module: AnsibleModule, name: str, session: Session = None):
         self.m = module
@@ -36,8 +42,10 @@ class Package:
 
         self.r['diff']['before'] = {'installed': False, 'locked': False}
 
+        found = False
         for pkg_status in self.package_stati:
             if pkg_status['name'] == self.n:
+                found = True
                 if self.p['debug']:
                     self.m.warn(f"Package status: '{pkg_status}'")
 
@@ -47,6 +55,12 @@ class Package:
                     'locked': is_true(pkg_status['locked']),
                 }
                 break
+
+        if not found and self.p['action'] in ['install', 'reinstall']:
+            self.m.fail_json(
+                f"Unable to execute action '{self.p['action']}' - "
+                f"package '{self.n}' is not available on the target system!"
+            )
 
         self.r['diff']['after'] = self.r['diff']['before'].copy()
 
@@ -130,3 +144,49 @@ class Package:
         self.r['changed'] = True
         self.r['diff']['after']['installed'] = True
         self.execute()
+
+    def get_status(self) -> dict:
+        stati = self.s.get(cnf={
+            'command': 'info',
+            'module': self.API_MOD,
+            'controller': self.API_CONT,
+        })['package']
+
+        for pkg_status in stati:
+            if pkg_status['name'] == self.n:
+                return pkg_status
+
+        return None
+
+    def _state_reached(self, status: dict) -> bool:
+        installed = status is not None and is_true(status['installed'])
+        locked = status is not None and is_true(status['locked'])
+
+        if self.p['action'] in ['install', 'reinstall']:
+            return installed
+
+        if self.p['action'] == 'remove':
+            return not installed
+
+        if self.p['action'] == 'lock':
+            return locked
+
+        if self.p['action'] == 'unlock':
+            return not locked
+
+        return True
+
+    def validate(self) -> None:
+        if self.m.check_mode:
+            return
+
+        for _ in range(self.VALIDATE_TRIES):
+            if self._state_reached(self.get_status()):
+                return
+
+            sleep(self.VALIDATE_INTERVAL_SEC)
+
+        self.m.fail_json(
+            f"Unable to execute action '{self.p['action']}' - "
+            f"package '{self.n}' did not reach the expected state!"
+        )
