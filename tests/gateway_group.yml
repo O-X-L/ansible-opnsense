@@ -1,0 +1,107 @@
+---
+
+- name: Testing Gateway Groups
+  hosts: localhost
+  gather_facts: no
+  module_defaults:
+    group/oxlorg.opnsense.all:
+      firewall: "{{ lookup('ansible.builtin.env', 'TEST_FIREWALL') }}"
+      api_credential_file: "{{ lookup('ansible.builtin.env', 'TEST_API_KEY') }}"
+      ssl_verify: false
+
+    oxlorg.opnsense.list:
+      target: 'gateway_group'
+
+    oxlorg.opnsense.gateway_group:
+      match_fields: ['name']
+
+  environment:
+    HTTPS_PROXY: "{{ lookup('ansible.builtin.env', 'TEST_PROXY') | default('') }}"
+
+  tasks:
+    - name: Listing existing gateway groups
+      oxlorg.opnsense.list:
+      register: opn_pre
+      failed_when: "'data' not in opn_pre"
+
+    - name: Removing - does not exist
+      oxlorg.opnsense.gateway_group:
+        name: 'ANSIBLE_TEST_1'
+        state: 'absent'
+      register: opn1
+      failed_when: >
+        opn1.failed or
+        opn1.changed
+
+    - name: Adding 1 - failing because of invalid name
+      oxlorg.opnsense.gateway_group:
+        name: '!INVALID NAME!'
+        tier1: ['LAN_GW']
+      register: opn_fail1
+      failed_when: not opn_fail1.failed
+
+    - name: Adding 1
+      oxlorg.opnsense.gateway_group:
+        name: 'ANSIBLE_TEST_1'
+        tier1: ['LAN_GW']
+      register: opn2
+      failed_when: >
+        opn2.failed or
+        not opn2.changed
+
+    - name: Adding 2
+      oxlorg.opnsense.gateway_group:
+        name: 'ANSIBLE_TEST_2'
+        description: 'xyz'
+        tier1: ['LAN_GW']
+        trigger: 'downloss'
+      register: opn3
+      failed_when: >
+        opn3.failed or
+        not opn3.changed
+
+    - name: Changing 1
+      oxlorg.opnsense.gateway_group:
+        name: 'ANSIBLE_TEST_1'
+        tier1: ['LAN_GW']
+        trigger: 'downloss'
+        pool_opts: 'round-robin'
+      register: opn4
+      failed_when: >
+        opn4.failed or
+        not opn4.changed
+
+    - name: Changing 1 - nothing changed
+      oxlorg.opnsense.gateway_group:
+        name: 'ANSIBLE_TEST_1'
+        tier1: ['LAN_GW']
+        trigger: 'downloss'
+        pool_opts: 'round-robin'
+      register: opn5
+      failed_when: >
+        opn5.failed or
+        opn5.changed
+      when: not ansible_check_mode
+
+    - name: Listing gateway groups
+      oxlorg.opnsense.list:
+      register: opn6
+      failed_when: >
+        'data' not in opn6 or
+        opn6.data | length != (opn_pre.data | length + 2)
+      when: not ansible_check_mode
+
+    - name: Cleanup
+      oxlorg.opnsense.gateway_group:
+        name: "{{ item }}"
+        state: 'absent'
+      loop:
+        - 'ANSIBLE_TEST_1'
+        - 'ANSIBLE_TEST_2'
+
+    - name: Listing gateway groups
+      oxlorg.opnsense.list:
+      register: opn7
+      failed_when: >
+        'data' not in opn7 or
+        opn7.data | length != opn_pre.data | length
