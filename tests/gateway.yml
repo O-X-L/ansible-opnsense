@@ -20,7 +20,7 @@
       match_fields: ['name']
 
   vars:
-    pre_existing_gws: 2
+    pre_existing_gws: 3  # LAN_GW, LAN_DHCP6, TEST-GW
     gw:
       ip1: "{{ lookup('ansible.builtin.env', 'TEST_FIREWALL_GW1') | default('172.17.1.69', true) }}"
       ip2: "{{ lookup('ansible.builtin.env', 'TEST_FIREWALL_GW2') | default('172.17.1.70', true) }}"
