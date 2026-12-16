@@ -5,6 +5,7 @@ from ansible_collections.oxlorg.opnsense.plugins.module_utils.test.mock_pytest i
     MockAnsibleModuleWarnException, AnsibleWarning, get_ansible_module_multi_params
 from ansible_collections.oxlorg.opnsense.plugins.module_utils.test.util_pytest import log_test
 from ansible_collections.oxlorg.opnsense.plugins.module_utils.test.testdata.base_testdata import GenericTestdata
+from ansible_collections.oxlorg.opnsense.plugins.module_utils.base.multi import MultiModuleCallbacks
 
 
 def test_build_multi_mod_args():
@@ -525,3 +526,97 @@ def test_multi_build_entries(mocker, match_fields, debug, profiling, mc_state, m
 
         else:
             assert e['profiling'] == profiling
+
+
+@pytest.mark.parametrize('entries, match_fields, raises', [
+    (
+        [{'description': 'dup'}, {'description': 'dup'}],
+        ['description'],
+        True,
+    ),
+    (
+        [{'description': 'a', 'command': 'x'}, {'description': 'a', 'command': 'x'}],
+        ['description', 'command'],
+        True,
+    ),
+    (
+        [{'description': 'a'}, {'description': 'b'}],
+        ['description'],
+        False,
+    ),
+])
+def test_multi_duplicate_match_fields(mocker, entries, match_fields, raises):
+    pytest_mock_http_responses(
+        mocker=mocker,
+        handler=GenericTestdata(),
+    )
+
+    from ansible_collections.oxlorg.opnsense.plugins.module_utils.base.multi import MultiModule
+
+    am = MockAnsibleModule()
+    am.params = get_ansible_module_multi_params()
+    am.params['multi'] = entries
+    am.params['match_fields'] = match_fields
+
+    mm = MultiModule(
+        module=am,
+        result=ANSIBLE_RESULT,
+        entry_args={},
+        kind='test',
+        obj=MockOPNsenseModule,
+        validation=False,
+    )
+
+    if raises:
+        with pytest.raises(AnsibleError):
+            mm._build_entries()
+
+    else:
+        mm._build_entries()
+
+
+class AllowDuplicateCallbacks(MultiModuleCallbacks):
+    @staticmethod
+    def allow_duplicate(entry, previous):
+        return entry.get('rr', False) and previous.get('rr', False)
+
+
+@pytest.mark.parametrize('entries, raises', [
+    (
+        [{'description': 'dup', 'rr': True}, {'description': 'dup', 'rr': True}],
+        False,
+    ),
+    (
+        [{'description': 'dup', 'rr': True}, {'description': 'dup'}],
+        True,
+    ),
+])
+def test_multi_duplicate_match_fields_allowed(mocker, entries, raises):
+    pytest_mock_http_responses(
+        mocker=mocker,
+        handler=GenericTestdata(),
+    )
+
+    from ansible_collections.oxlorg.opnsense.plugins.module_utils.base.multi import MultiModule
+
+    am = MockAnsibleModule()
+    am.params = get_ansible_module_multi_params()
+    am.params['multi'] = entries
+    am.params['match_fields'] = ['description']
+
+    mm = MultiModule(
+        module=am,
+        result=ANSIBLE_RESULT,
+        entry_args={},
+        kind='test',
+        obj=MockOPNsenseModule,
+        validation=False,
+        callbacks=AllowDuplicateCallbacks(),
+    )
+
+    if raises:
+        with pytest.raises(AnsibleError):
+            mm._build_entries()
+
+    else:
+        mm._build_entries()
