@@ -6,6 +6,7 @@ from ansible.module_utils.basic import AnsibleModule
 
 from ansible_collections.oxlorg.opnsense.plugins.module_utils.base.api import Session, REQUEST_EXCEPTIONS
 from ansible_collections.oxlorg.opnsense.plugins.module_utils.defaults.main import CONNECTION_TEST_TIMEOUT
+from ansible_collections.oxlorg.opnsense.plugins.module_utils.helper.api import ApiResponseError
 
 
 def _opn_reachable_ipv(module: AnsibleModule, address_family: int) -> bool:
@@ -51,12 +52,12 @@ def wait_for_response(module: AnsibleModule) -> bool:
     raise TimeoutError
 
 
-def get_upgrade_status(s: Session) -> dict:
+def get_upgrade_status(s: Session, fail_on_error: bool = True) -> dict:
     return s.get({
         'command': 'upgradestatus',
         'module': 'core',
         'controller': 'firmware',
-    })
+    }, fail_on_error=fail_on_error)
 
 
 def wait_for_update(module: AnsibleModule, s: Session) -> bool:
@@ -74,7 +75,7 @@ def wait_for_update(module: AnsibleModule, s: Session) -> bool:
         poll_interval_start = time()
 
         try:
-            result = get_upgrade_status(s)
+            result = get_upgrade_status(s, fail_on_error=False)
             status = result['status']
 
             _wait_msg(module, f"Got response: {status}")
@@ -87,7 +88,15 @@ def wait_for_update(module: AnsibleModule, s: Session) -> bool:
                 _wait_msg(module, f"Got result: {result['log']}")
                 return True
 
-        except (REQUEST_EXCEPTIONS, TimeoutError):
+        except ApiResponseError as error:
+            if error.status_code in (404, 502, 503, 504):
+                # web-interface/backend is temporarily unavailable while the firmware action is running
+                _wait_msg(module, f'Got response: {error.status_code} | Waiting for response..')
+
+            else:
+                module.fail_json(str(error))
+
+        except (*REQUEST_EXCEPTIONS, TimeoutError):
             # not reachable while rebooting
             _wait_msg(module, 'Waiting for response..')
 

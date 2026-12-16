@@ -163,6 +163,25 @@ def test_session_client_selection(mocker, http_client, httpx_avail, requests_ava
     assert session._http_client_lib == expected
 
 
+def test_session_get_fail_on_error(mocker):
+    from ansible_collections.oxlorg.opnsense.plugins.module_utils.base.api import Session
+    from ansible_collections.oxlorg.opnsense.plugins.module_utils.test.mock_pytest import \
+        AnsibleError, DUMMY_MODULE
+
+    cnf = {'module': 'test_mod', 'controller': 'test_cont', 'command': 'test_cmd'}
+    session = Session(module=DUMMY_MODULE)
+
+    session.s.get = mocker.MagicMock(side_effect=ConnectionError('boom'))
+    with pytest.raises(ConnectionError):
+        session.get(cnf=cnf, fail_on_error=False)
+
+    session.s.get = mocker.MagicMock(side_effect=ConnectionError('boom'))
+    with pytest.raises(AnsibleError):
+        session.get(cnf=cnf)
+
+    session.close()
+
+
 @pytest.mark.parametrize('http_client', ['httpx', 'requests'])
 def test_session_request_routing(mocker, http_client):
     """Tests that the correct underlying library methods are called with the proper URL formats."""

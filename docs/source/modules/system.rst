@@ -37,7 +37,7 @@ Definition
 
     "action","string","true","\-","Action to execute. One of: 'poweroff', 'reboot', 'update', 'upgrade', 'audit'. **WARNING**: the target firewall will be temporarily unavailable if running action 'upgrade' or 'reboot', or permanently if running action 'poweroff' (;"
     "wait","boolean","false","true","If the module should wait for the action to finish. Available for 'upgrade' and 'reboot'"
-    "wait_timeout","int","false","90","Seconds to wait for the action to finish - if 'wait' is enabled"
+    "wait_timeout","int","false","90","Seconds to wait for the action to finish - if 'wait' is enabled. Use this (not 'timeout') to control how long the module keeps polling while the firewall reboots"
     "poll_interval","int","false","2","Interval in which to check if the firewall is online"
 
 .. include:: ../_include/param_basic.rst

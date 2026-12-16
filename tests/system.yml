@@ -21,7 +21,7 @@
       oxlorg.opnsense.system:
         action: 'upgrade'
         wait: true
-        timeout: 120
+        wait_timeout: 120
         poll_interval: 2
       register: opn_up1
       failed_when: not opn_up1.failed
@@ -31,7 +31,7 @@
         action: 'upgrade'
         force_upgrade: true
         wait: true
-        timeout: 120
+        wait_timeout: 120
         poll_interval: 2
 
     - name: Wait for system to start
@@ -43,5 +43,5 @@
       oxlorg.opnsense.system:
         action: 'reboot'
         wait: true
-        timeout: 90
+        wait_timeout: 90
         poll_interval: 2
