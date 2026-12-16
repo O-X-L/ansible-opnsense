@@ -59,6 +59,10 @@ class Range(BaseModule):
             else:
                 self.p['prefix_len'] = ''
 
+            if not self.p['ra_mode']:
+                self.p['ra_interval'] = ''
+                self.p['ra_router_lifetime'] = ''
+
         self._base_check()
 
         if self.p['state'] == 'present':
