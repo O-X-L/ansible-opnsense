@@ -71,7 +71,7 @@ Definition
     :widths: 15 10 10 10 10 45
 
     "match_fields","list","true","\-","\-","Fields that are used to match configured rules with the running config - if any of those fields are changed, the module will think it's a new rule. At least one of: 'sequence', 'action', 'interface', 'direction', 'ip_protocol', 'protocol', 'source_invert', 'source_net', 'source_port', 'destination_invert', 'destination_net', 'destination_port', 'gateway', 'description', 'uuid'"
-    "sequence","int","false","1","seq","Sequence for rule processing, Integer between 1 and 1000000"
+    "sequence","int","false","1","seq","Sequence for rule processing, Integer between 1 and 999999"
     "action","string","false","'pass'","a","Rule action. One of: 'pass', 'block' or 'reject'"
     "quick","boolean","false","true","q","When set to quick, the rule is handled on “first match” basis, which means that the first rule matching the packet will take precedence over rules following in sequence."
     "interface","list","false","['lan']","i, int","One or multiple interfaces use this rule on"
