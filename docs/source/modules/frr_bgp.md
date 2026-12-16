@@ -63,6 +63,10 @@ For basic parameters see: [Basics](https://ansible-opnsense.oxl.app/usage/2_basi
 | networks             | list    | false    | -             | nets          | Select the network to advertise, you have to set a Null route via System -> Routes. Networks in CIDR notation with all host bits set to zero, like '10.0.0.0/24'                                                                                                                                                                                                       |                                                                                                                                                  |
 | network_import_check | boolean | false    | true          | network_check | When enabled (default), BGP only announces networks set at 'Network' if they are present in the routers routing table (alternatively, you can also set a null-route via System -> Routes). If disabled, all configured networks will be announced.                                                                                                                      |
 | log_neighbor_changes | boolean | false    | false         | log_neigh     | Enable extended logging of BGP neighbor changes.                                                                                                                                                                                                                                                                                                                        |
+| enforce_first_as     | boolean | false    | true          | -             | Deny an update received from an external BGP (eBGP) peer that does not list its autonomous system number at the beginning of the AS_PATH in the incoming update.                                                                                                                                                                                                        |
+| bestpath             | list    | false    | -             | -             | Route selection modifiers that influence the best path. One or more of: 'as-path confed', 'as-path multipath-relax', 'compare-routerid', 'peer-type multipath-relax', 'aigp', 'med missing-as-worst'.                                                                                                                                                                    |
+| maximum_paths        | integer | false    | -             | max_paths     | Maximum number of equal-cost paths for eBGP multipath (ECMP). Between 1 and 128, leave empty to use the FRR default (1).                                                                                                                                                                                                                                               |
+| maximum_paths_ibgp   | integer | false    | -             | max_paths_ibgp | Maximum number of equal-cost paths for iBGP multipath (ECMP). Between 1 and 128, leave empty to use the FRR default (1).                                                                                                                                                                                                                                               |
 | reload               | boolean | false    | true          | -             | If the running config should be reloaded on change - this will take some time. You might want to reload it 'manually' after all changes are done => using the [reload module](https://ansible-opnsense.oxl.app/general/reload.html).                                                                                                                                   |
 | enabled              | boolean | false    | true          | -             | En- or disable the service                                                                                                                                                                                                                                                                                                                                              |
 
@@ -72,6 +76,8 @@ For basic parameters see: [Basics](https://ansible-opnsense.oxl.app/usage/2_basi
 |:--------------------|:--------|:-----------------------------------|:--------------|:---------------------------------------|:----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | match_fields     | string | false    | ['ip', 'description']              | -                                      | Fields that are used to match configured neighbor with the running config - if any of those fields are changed, the module will think it's a new entry. At least one of: 'ip', 'as_number', 'weight', 'local_ip', 'source_int', 'ipv6_link_local_int', 'disable_connected_check', 'description', 'prefix_list_in', 'prefix_list_out', 'route_map_in', 'route_map_out' |
 | as_number           | string  | false for state changes, else true | -             | as, as_nr, remote_as                   | BGP AS-Number of the neighbor                                                                                                                                                                                                                                                                                                                                         |
+| local_as            | integer | false                              | -             | local_as_number                        | Optional local AS to present to this specific neighbor. Integer between 1 and 4294967295                                                                                                                                                                                                                                                                              |
+| local_as_options    | string  | false                              | -             | -                                      | Options for the local AS, only valid together with 'local_as'. One of: 'no-prepend', 'no-prepend replace-as'                                                                                                                                                                                                                                                         |
 | ip                  | string  | false for state changes, else true | -             | peer, peer_ip, address, neighbor       | IP-address of the neighbor                                                                                                                                                                                                                                                                                                                                            |
 | password            | string  | false                              | -             | pwd                                    | Set a (MD5-hashed) password for BGP authentication                                                                                                                                                                                                                                                                                                                    |
 | weight              | integer | false                              | -             | -                                      | Specify a default weight value for the neighbor’s routes. Integer between 0 and 65535                                                                                                                                                                                                                                                                                 |
@@ -84,10 +90,16 @@ For basic parameters see: [Basics](https://ansible-opnsense.oxl.app/usage/2_basi
 | family                    | list    | false                              | the family of 'ip'         | address_family                                      | Address families to activate for this neighbor. One or both of: 'ipv4', 'ipv6'. Replaces 'multi_protocol' since OPNsense 26.7 |
 | multi_protocol                    | boolean | false                              | -         | -                                      | Deprecated, use 'family'. 'true' is the same as setting 'family' to both 'ipv4' and 'ipv6'. Cannot be combined with 'family' |
 | rrclient                    | boolean | false                              | false         | route_reflector_client                 |                                                                                                                                                                                                                                                                                                                                                                       |
+| soft_reconfiguration_inbound | boolean | false                            | false         | soft_reconfig_in                       | Allows policy changes without resetting the session by storing inbound updates                                                                                                                                                                                                                                                                                       |
 | bfd                    | boolean | false                              | false         | -                                      | Enable BFD support for this neighbor                                                                                                                                                                                                                                                                                                                                  |
+| bfd_strict             | boolean | false                              | false         | -                                      | Strict mode requires the BFD session to be established before allowing BGP to connect. If BFD goes down, BGP immediately closes the session. Requires 'bfd' to be enabled                                                                                                                                                                                            |
 | send_default_route                    | boolean | false                              | false         | default_originate                      |                                                                                                                                                                                                                                                                                                                                                                       |
 | as_override                    | boolean | false                              | false         | asoverride                             | Override AS number of the originating router with the local AS number. This command is only allowed for eBGP peers                                                                                                                                                                                                                                                    |
+| remove_private_as      | string  | false                              | -             | -                                      | Configure how private AS numbers are propagated in outbound updates. One of: 'remove_private' (remove-private-AS), 'remove_all' (remove-private-AS all), 'replace_private' (remove-private-AS replace-AS), 'replace_all' (remove-private-AS all replace-AS)                                                                                                              |
+| allow_as_in            | string  | false                              | -             | allowas_in                             | Accept incoming routes with an AS path containing the own AS number - up to the given number of times ('1'..'10'), or only if it is the originating AS ('origin')                                                                                                                                                                                                   |
 | disable_connected_check                    | boolean | false                              | false         | asoverride                             | Allow peerings between directly connected eBGP peers using loopback addresses                                                                                                                                                                                                                                                                                         |
+| attribute_unchanged    | string  | false                              | -             | -                                      | Keep the given attribute unchanged in updates to the neighbor. One of: 'as-path', 'next-hop', 'med'                                                                                                                                                                                                                                                                 |
+| capabilities           | list    | false                              | -             | -                                      | Additional capabilities this neighbor may negotiate with its peer. One or more of: 'extended-nexthop', 'dynamic', 'fqdn', 'link-local'                                                                                                                                                                                                                               |
 | keepalive                    | integer | false                              | 60            | keep_alive                             | Keepalive timer to check if the neighbor is still up. Integer between 1 and 1000                                                                                                                                                                                                                                                                                      |
 | hold_down                    | integer | false                              | 180           | holddown                               | The time in seconds when a neighbor is considered dead. This is usually 3 times the keepalive timer. Integer between 3 and 3000                                                                                                                                                                                                                                       |
 | connect_timer                    | integer | false                              | -             | connecttimer                           | The time in seconds how fast a neighbor tries to reconnect. Integer between 1 and 65000                                                                                                                                                                                                                                                                               |
@@ -95,7 +107,8 @@ For basic parameters see: [Basics](https://ansible-opnsense.oxl.app/usage/2_basi
 | prefix_list_in                    | string  | false                              | -             | prefix_in, pre_in                      | Prefix-List for inbound direction                                                                                                                                                                                                                                                                                                                                     |
 | prefix_list_out                    | string  | false                              | -             | prefix_out, pre_out                    | Prefix-List for outbound direction                                                                                                                                                                                                                                                                                                                                    |
 | route_map_in                    | string  | false                              | -             | map_in, rm_in                          | Route-Map for inbound direction                                                                                                                                                                                                                                                                                                                                       |
-| route_map_out                    | string  | false                              | -             | map_out, rm_out                        | Route-Map for outbound direction                                                                                                                                                                                                                                                                                                                                      |
+| route_map_out                    | string  | false                              | -             | map_out, rm_out                        | Route-Map for outbound direction                                                                                                                                                                                                                                                                                                                                       |
+| peer_group              | string  | false                              | -             | peergroup, group                       | Name of the peer group this neighbor belongs to                                                                                                                                                                                                                                                                                                                        |
 | reload       | boolean | false    | true                 | -       | If the running config should be reloaded on change - this will take some time. You might want to reload it 'manually' after all changes are done => using the [reload module](https://ansible-opnsense.oxl.app/general/reload.html). |
 
 ### oxlorg.opnsense.frr_bgp_prefix_list
@@ -195,6 +208,10 @@ For basic parameters see: [Basics](https://ansible-opnsense.oxl.app/usage/2_basi
         # id: '10.0.0.1'
         # graceful: false
         # networks: []
+        # enforce_first_as: true
+        # bestpath: ['as-path multipath-relax', 'compare-routerid']
+        # maximum_paths: 2
+        # maximum_paths_ibgp: 4
         # enabled: true
         # reload: true
 
@@ -204,6 +221,12 @@ For basic parameters see: [Basics](https://ansible-opnsense.oxl.app/usage/2_basi
         id: '10.0.0.1'
         graceful: true
         networks: ['10.0.10.0/24']
+
+    - name: ECMP over two uplinks
+      oxlorg.opnsense.frr_bgp_general:
+        as_number: 64496
+        maximum_paths: 2
+        bestpath: ['as-path multipath-relax']
 
     - name: Disabling BGP
       oxlorg.opnsense.frr_bgp_general:
@@ -245,6 +268,8 @@ For basic parameters see: [Basics](https://ansible-opnsense.oxl.app/usage/2_basi
       oxlorg.opnsense.frr_bgp_neighbor:
         as_number: 64496
         ip: '10.0.0.1'
+        # local_as: 64499
+        # local_as_options: 'no-prepend replace-as'
         # password: "{{ 'random' | hash('md5') }}"
         # weight: 200
         # local_ip: '10.0.0.254'
@@ -255,10 +280,16 @@ For basic parameters see: [Basics](https://ansible-opnsense.oxl.app/usage/2_basi
         # multi_hop: false
         # family: ['ipv4']
         # rrclient: false
+        # soft_reconfiguration_inbound: false
         # bfd: false
+        # bfd_strict: false
         # send_default_route: false
         # as_override: false
+        # remove_private_as: 'replace_all'
+        # allow_as_in: '3'
         # disable_connected_check: false
+        # attribute_unchanged: 'next-hop'
+        # capabilities: ['extended-nexthop', 'fqdn']
         # keepalive: 60
         # hold_down: 180
         # connect_timer: 30
@@ -267,9 +298,18 @@ For basic parameters see: [Basics](https://ansible-opnsense.oxl.app/usage/2_basi
         # prefix_list_out: 'prefix2'
         # route_map_in: 'map1'
         # route_map_out: 'map2'
+        # peer_group: 'uplinks'
         # enabled: true
         # reload: true
         # match_fields: ['ip', 'description']
+
+    - name: Neighbor in a peer group with soft reconfiguration
+      oxlorg.opnsense.frr_bgp_neighbor:
+        description: 'upstream'
+        as_number: 64496
+        ip: '10.0.0.1'
+        peer_group: 'uplinks'
+        soft_reconfiguration_inbound: true
 
     - name: Creating neighbor
       oxlorg.opnsense.frr_bgp_neighbor:

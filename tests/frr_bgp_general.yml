@@ -29,6 +29,13 @@
       register: opn_fail1
       failed_when: not opn_fail1.failed
 
+    - name: Configuring - failing because of invalid maximum_paths
+      oxlorg.opnsense.frr_bgp_general:
+        as_number: 64496
+        maximum_paths: 200
+      register: opn_fail2
+      failed_when: not opn_fail2.failed
+
     - name: Configuring
       oxlorg.opnsense.frr_bgp_general:
         as_number: 64496
@@ -53,6 +60,41 @@
       failed_when: >
         opn9.failed or
         not opn9.changed
+
+    - name: Changing 2 - process options
+      oxlorg.opnsense.frr_bgp_general:
+        as_number: 64496
+        id: '10.0.0.1'
+        graceful: false
+        networks: ['10.0.10.0/25']
+        distance: 21
+        enforce_first_as: false
+        bestpath: ['as-path multipath-relax', 'compare-routerid']
+        maximum_paths: 2
+        maximum_paths_ibgp: 4
+        enabled: true
+      register: opn10
+      failed_when: >
+        opn10.failed or
+        not opn10.changed
+
+    - name: Changing 2 - nothing changed
+      oxlorg.opnsense.frr_bgp_general:
+        as_number: 64496
+        id: '10.0.0.1'
+        graceful: false
+        networks: ['10.0.10.0/25']
+        distance: 21
+        enforce_first_as: false
+        bestpath: ['compare-routerid', 'as-path multipath-relax']
+        maximum_paths: 2
+        maximum_paths_ibgp: 4
+        enabled: true
+      register: opn11
+      failed_when: >
+        opn11.failed or
+        opn11.changed
+      when: not ansible_check_mode
 
     - name: Disabling 1
       oxlorg.opnsense.frr_bgp_general:
