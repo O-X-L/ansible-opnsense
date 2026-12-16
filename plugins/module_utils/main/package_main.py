@@ -28,6 +28,7 @@ def process(m: AnsibleModule, p: dict, r: dict) -> None:
 
         if pkg.r['changed']:
             sleep(p['post_sleep'])  # time for the box to update package info
+            pkg.validate()
             r['changed'] = True
 
         r['diff']['before'][pkg_name] = pkg.r['diff']['before']

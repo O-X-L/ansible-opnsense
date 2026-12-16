@@ -31,6 +31,11 @@ If:
 
   - in that case - you should run :ref:`oxlorg.opnsense.system <modules_system>` with action 'upgrade'
 
+- the provided package name is invalid/unknown, the actions 'install' and 'reinstall' will fail
+
+
+After executing an action, the module re-checks the package catalog and fails if the expected end-state was not reached.
+
 
 Be aware that the list-module with target 'package' will return installed plugins AND base-packages.
 

@@ -28,6 +28,13 @@
       register: opn10
       failed_when: "'data' not in opn10"
 
+    - name: Installing - invalid package
+      oxlorg.opnsense.package:
+        name: 'sdfewopjfwofijwfp'
+        action: 'install'
+      register: opn_invalid
+      failed_when: not opn_invalid.failed
+
     - name: Installing - exists
       oxlorg.opnsense.package:
         name: 'os-squid'
