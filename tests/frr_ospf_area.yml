@@ -188,11 +188,12 @@
 
     - name: Cleanup prefix-lists
       oxlorg.opnsense.frr_ospf_prefix_list:
-        name: "{{ item }}"
+        name: "{{ item.n }}"
+        seq: "{{ item.s }}"
         state: 'absent'
       loop:
-        - 'ANSIBLE_TEST_4_1'
-        - 'ANSIBLE_TEST_4_2'
+        - {'n': 'ANSIBLE_TEST_4_1', 's': 10}
+        - {'n': 'ANSIBLE_TEST_4_2', 's': 10}
       when: not ansible_check_mode
 
     - name: Listing

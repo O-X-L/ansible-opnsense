@@ -215,6 +215,7 @@
     - name: Cleanup prefix-list
       oxlorg.opnsense.frr_ospf3_prefix_list:
         name: 'ANSIBLE_TEST_2_1'
+        seq: 50
         state: 'absent'
       when: not ansible_check_mode
 

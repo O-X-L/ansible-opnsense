@@ -26,6 +26,7 @@
     - name: Removing - does not exist
       oxlorg.opnsense.frr_ospf_prefix_list:
         name: 'ANSIBLE_TEST_1_1'
+        seq: 20
         state: 'absent'
       register: opn_pre2
       failed_when: >
@@ -36,6 +37,8 @@
       oxlorg.opnsense.frr_ospf_prefix_list:
         name: 'ANSIBLE_TEST_1_1'
         seq: 100
+        action: 'permit'
+        network: '10.0.0.0/24'
       register: opn_fail1
       failed_when: not opn_fail1.failed
 
@@ -53,7 +56,7 @@
     - name: Changing 1
       oxlorg.opnsense.frr_ospf_prefix_list:
         name: 'ANSIBLE_TEST_1_1'
-        seq: 25
+        seq: 20
         action: 'permit'
         network: '10.0.1.0/24'
       register: opn9
@@ -64,7 +67,7 @@
     - name: Disabling 1
       oxlorg.opnsense.frr_ospf_prefix_list:
         name: 'ANSIBLE_TEST_1_1'
-        seq: 25
+        seq: 20
         action: 'permit'
         network: '10.0.1.0/24'
         enabled: false
@@ -77,7 +80,7 @@
     - name: Disabling 1 - nothing changed
       oxlorg.opnsense.frr_ospf_prefix_list:
         name: 'ANSIBLE_TEST_1_1'
-        seq: 25
+        seq: 20
         action: 'permit'
         network: '10.0.1.0/24'
         enabled: false
@@ -90,13 +93,44 @@
     - name: Enabling 1
       oxlorg.opnsense.frr_ospf_prefix_list:
         name: 'ANSIBLE_TEST_1_1'
-        seq: 25
+        seq: 20
         action: 'permit'
         network: '10.0.1.0/24'
       register: opn4
       failed_when: >
         opn4.failed or
         not opn4.changed
+      when: not ansible_check_mode
+
+    - name: Adding default-seq entry
+      oxlorg.opnsense.frr_ospf_prefix_list:
+        name: 'ANSIBLE_TEST_1_3'
+        action: 'permit'
+        network: '10.0.40.0/24'
+      register: opn_d1
+      failed_when: >
+        opn_d1.failed or
+        not opn_d1.changed
+
+    - name: Adding default-seq entry - nothing changed
+      oxlorg.opnsense.frr_ospf_prefix_list:
+        name: 'ANSIBLE_TEST_1_3'
+        action: 'permit'
+        network: '10.0.40.0/24'
+      register: opn_d2
+      failed_when: >
+        opn_d2.failed or
+        opn_d2.changed
+      when: not ansible_check_mode
+
+    - name: Removing default-seq entry - without sequence
+      oxlorg.opnsense.frr_ospf_prefix_list:
+        name: 'ANSIBLE_TEST_1_3'
+        state: 'absent'
+      register: opn_d3
+      failed_when: >
+        opn_d3.failed or
+        not opn_d3.changed
       when: not ansible_check_mode
 
     - name: Adding 2
@@ -122,9 +156,22 @@
         opn6.changed
       when: not ansible_check_mode
 
+    - name: Adding 3 (same name, different sequence)
+      oxlorg.opnsense.frr_ospf_prefix_list:
+        name: 'ANSIBLE_TEST_1_2'
+        seq: 13
+        action: 'deny'
+        network: '10.0.30.0/24'
+      register: opn10
+      failed_when: >
+        opn10.failed or
+        not opn10.changed
+      when: not ansible_check_mode
+
     - name: Removing 2
       oxlorg.opnsense.frr_ospf_prefix_list:
         name: 'ANSIBLE_TEST_1_2'
+        seq: 12
         state: 'absent'
       register: opn7
       failed_when: >
@@ -137,16 +184,18 @@
       register: opn8
       failed_when: >
         'data' not in opn8 or
-        opn8.data | length != 1
+        opn8.data | length != 2
       when: not ansible_check_mode
 
     - name: Cleanup
       oxlorg.opnsense.frr_ospf_prefix_list:
-        name: "{{ item }}"
+        name: "{{ item.n }}"
+        seq: "{{ item.s | default(omit) }}"
         state: 'absent'
       loop:
-        - 'ANSIBLE_TEST_1_1'
-        - 'ANSIBLE_TEST_1_2'
+        - {'n': 'ANSIBLE_TEST_1_1', 's': 20}
+        - {'n': 'ANSIBLE_TEST_1_2', 's': 12}
+        - {'n': 'ANSIBLE_TEST_1_2', 's': 13}
       when: not ansible_check_mode
 
     - name: Listing
