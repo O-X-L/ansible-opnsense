@@ -41,7 +41,7 @@ def run_module():
             description='Choose how to test the condition'
         ),
         linked_acls=dict(
-            type='list', required=False, default=None,
+            type='list', required=False, default=[],
             description='Select one or more conditions to be used for this rule'
         ),
         operator=dict(

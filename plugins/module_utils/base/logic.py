@@ -405,7 +405,7 @@ class BaseLogic:
         else:
             self.disable(invert=invert)
 
-    def _base_delete(self) -> dict:
+    def _base_delete(self, fail_on_error: bool = True) -> dict:
         self.r['changed'] = True
         self.r['diff']['after'] = {}
 
@@ -417,7 +417,7 @@ class BaseLogic:
                 response = self._api_post({
                     **self.call_cnf,
                     'command': self.CMDS['del'],
-                })
+                }, fail_on_error=fail_on_error)
 
             if self.p['debug']:
                 self.m.warn(f"{self.r['diff']}")
@@ -777,24 +777,27 @@ class BaseLogic:
     def _api_headers(self) -> dict:
         return getattr(self, self.ATTR_HEADERS, {})
 
-    def _api_post(self, cnf: dict) -> (dict, list):
+    def _api_post(self, cnf: dict, fail_on_error: bool = True) -> (dict, list):
         if hasattr(self, 's'):
             return self.s.post(
                 cnf=cnf,
-                headers=self._api_headers()
+                headers=self._api_headers(),
+                fail_on_error=fail_on_error,
             )
 
         return single_post(
             cnf=cnf,
             module=self.m,
-            headers=self._api_headers()
+            headers=self._api_headers(),
+            fail_on_error=fail_on_error,
         )
 
-    def _api_get(self, cnf: dict) -> (dict, list):
+    def _api_get(self, cnf: dict, fail_on_error: bool = True) -> (dict, list):
         if hasattr(self, 's'):
-            return self.s.get(cnf=cnf)
+            return self.s.get(cnf=cnf, fail_on_error=fail_on_error)
 
         return single_get(
             cnf=cnf,
-            module=self.m
+            module=self.m,
+            fail_on_error=fail_on_error,
         )

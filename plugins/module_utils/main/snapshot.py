@@ -32,13 +32,18 @@ class Snapshot(BaseModule):
             self.activate()
 
     def search_call(self) -> dict:
-        return self.s.get(cnf={
+        resp = self.s.get(cnf={
             **self.call_cnf,
             'command': self.CMDS['search'],
-        })['rows']
+        })
+        rows = resp.get('rows')
+        if rows is None or any(not isinstance(entry, dict) for entry in rows):
+            # OPNsense mangles the 'Unsupported root filesystem' error into 'rows: [null, null]'
+            self.m.fail_json('Unsupported => Snapshots require a ZFS filesystem!')
+        return rows
 
     def _ensure_zfs(self, resp: dict):
-        if resp['result'] == 'Unsupported root filesystem':
+        if resp.get('result') == 'Unsupported root filesystem':
             self.m.fail_json('Unsupported => Snapshots require a ZFS filesystem!')
 
     def create(self) -> dict:

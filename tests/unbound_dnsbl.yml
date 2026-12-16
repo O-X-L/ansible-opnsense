@@ -43,7 +43,7 @@
     - name: Adding 1
       oxlorg.opnsense.unbound_dnsbl:
         name: 'ANSIBLE_TEST_1'
-        providers: 'atf'
+        providers: 'sb'
         download_urls: ['https://example.com/dns.blocklist']
         domains_allow:
           - 'opnsense.org'
@@ -67,7 +67,7 @@
     - name: Changing 1
       oxlorg.opnsense.unbound_dnsbl:
         name: 'ANSIBLE_TEST_1'
-        providers: 'atf'
+        providers: 'sb'
         domains_allow:
           - 'opnsense.org'
           - 'oxl.at'
@@ -90,7 +90,7 @@
     - name: Disabling 1
       oxlorg.opnsense.unbound_dnsbl:
         name: 'ANSIBLE_TEST_1'
-        providers: 'atf'
+        providers: 'sb'
         domains_allow:
           - 'opnsense.org'
           - 'oxl.at'
@@ -113,7 +113,7 @@
     - name: Nothing changed
       oxlorg.opnsense.unbound_dnsbl:
         name: 'ANSIBLE_TEST_1'
-        providers: 'atf'
+        providers: 'sb'
         domains_allow:
           - 'opnsense.org'
           - 'oxl.at'
@@ -144,7 +144,7 @@
     - name: Adding 2
       oxlorg.opnsense.unbound_dnsbl:
         name: 'ANSIBLE_TEST_2'
-        providers: 'atf'
+        providers: 'sb'
         download_urls: ['https://example.com/dns.blocklist']
         domains_block:
           - 'example.tor'
