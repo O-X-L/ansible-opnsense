@@ -33,6 +33,11 @@ except MODULE_EXCEPTIONS:
 
 class MultiCallbacks(MultiModuleCallbacks):
     @staticmethod
+    def allow_duplicate(entry: dict, previous: dict) -> bool:
+        # DNS round-robin allows multiple records with the same name/domain/type
+        return entry.get('round_robin', False) and previous.get('round_robin', False)
+
+    @staticmethod
     def get_existing(meta_entry: Record) -> dict:
         meta_entry.search_call_domains()
         return {

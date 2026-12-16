@@ -214,6 +214,19 @@ class MultiModuleCallbacks(ABC):
         """
         return False
 
+    @staticmethod
+    def allow_duplicate(entry: dict, previous: dict) -> bool:
+        """
+        Callback to allow multiple entries that share the same 'match_fields' values.
+        Used by modules that intentionally manage several entries with the same match-key
+        (e.g. DNS round-robin records).
+
+        :param entry: The entry that is a duplicate of 'previous'
+        :param previous: The already seen entry with the same 'match_fields' values
+        :return: If the duplicate should be allowed
+        """
+        return False
+
 
 # pylint: disable=R0902,R0913,R0915,R0917
 class MultiModule:
@@ -382,14 +395,16 @@ class MultiModule:
         for entry in entries:
             match_key = tuple(str(entry.get(f)) for f in self.match_fields)
             if match_key in seen:
-                self.m.fail_json(
-                    f"Got duplicate entries for {self.k} matching on {self.match_fields}: "
-                    f"{dict(zip(self.match_fields, match_key))} - entries "
-                    f"'{self._entry_id(seen[match_key])}' and '{self._entry_id(entry)}'. "
-                    f"The values of 'match_fields' must be unique across all entries."
-                )
+                if not self.callbacks.allow_duplicate(entry, seen[match_key]):
+                    self.m.fail_json(
+                        f"Got duplicate entries for {self.k} matching on {self.match_fields}: "
+                        f"{dict(zip(self.match_fields, match_key))} - entries "
+                        f"'{self._entry_id(seen[match_key])}' and '{self._entry_id(entry)}'. "
+                        f"The values of 'match_fields' must be unique across all entries."
+                    )
 
-            seen[match_key] = entry
+            else:
+                seen[match_key] = entry
 
     def _create_update(self):
         if not self._has_multi_crud_entries:
