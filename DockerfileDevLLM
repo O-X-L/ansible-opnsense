@@ -33,7 +33,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
-# Install OpenCode (replaces the previous run-deepseek-cli package).
 # The npm package `opencode-ai` provides the `opencode` binary.
 RUN npm install -g opencode-ai@latest
 
