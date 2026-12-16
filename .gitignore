@@ -5,6 +5,7 @@
 /.ansible/
 /venv/
 /.opencode/
+/collections/
 
 *.tar.gz
 .coverage

@@ -525,3 +525,50 @@ def test_multi_build_entries(mocker, match_fields, debug, profiling, mc_state, m
 
         else:
             assert e['profiling'] == profiling
+
+
+@pytest.mark.parametrize('entries, match_fields, raises', [
+    (
+        [{'description': 'dup'}, {'description': 'dup'}],
+        ['description'],
+        True,
+    ),
+    (
+        [{'description': 'a', 'command': 'x'}, {'description': 'a', 'command': 'x'}],
+        ['description', 'command'],
+        True,
+    ),
+    (
+        [{'description': 'a'}, {'description': 'b'}],
+        ['description'],
+        False,
+    ),
+])
+def test_multi_duplicate_match_fields(mocker, entries, match_fields, raises):
+    pytest_mock_http_responses(
+        mocker=mocker,
+        handler=GenericTestdata(),
+    )
+
+    from ansible_collections.oxlorg.opnsense.plugins.module_utils.base.multi import MultiModule
+
+    am = MockAnsibleModule()
+    am.params = get_ansible_module_multi_params()
+    am.params['multi'] = entries
+    am.params['match_fields'] = match_fields
+
+    mm = MultiModule(
+        module=am,
+        result=ANSIBLE_RESULT,
+        entry_args={},
+        kind='test',
+        obj=MockOPNsenseModule,
+        validation=False,
+    )
+
+    if raises:
+        with pytest.raises(AnsibleError):
+            mm._build_entries()
+
+    else:
+        mm._build_entries()

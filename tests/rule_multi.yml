@@ -146,6 +146,17 @@
       failed_when: not opn6.failed
       when: not ansible_check_mode
 
+    - name: Fail on duplicate match-fields
+      oxlorg.opnsense.rule_multi:
+        match_fields: ['description']  # description=name
+        rules:
+          - name: 'ANSIBLE_TEST_DUP'
+            source_net: '192.168.1.0/24'
+          - name: 'ANSIBLE_TEST_DUP'
+            source_net: '192.168.2.0/24'
+      register: opn_dup
+      failed_when: not opn_dup.failed
+
     - name: Adding 3 - Advanced Mode
       oxlorg.opnsense.rule_multi:
         rules:

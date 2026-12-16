@@ -373,7 +373,23 @@ class MultiModule:
                 if self._validate_entry(entry):
                     valid_entries.append(entry)
 
+        self._check_duplicate_match_fields(valid_entries)
+
         return valid_entries
+
+    def _check_duplicate_match_fields(self, entries: list) -> None:
+        seen = {}
+        for entry in entries:
+            match_key = tuple(str(entry.get(f)) for f in self.match_fields)
+            if match_key in seen:
+                self.m.fail_json(
+                    f"Got duplicate entries for {self.k} matching on {self.match_fields}: "
+                    f"{dict(zip(self.match_fields, match_key))} - entries "
+                    f"'{self._entry_id(seen[match_key])}' and '{self._entry_id(entry)}'. "
+                    f"The values of 'match_fields' must be unique across all entries."
+                )
+
+            seen[match_key] = entry
 
     def _create_update(self):
         if not self._has_multi_crud_entries:
