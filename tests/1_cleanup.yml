@@ -551,27 +551,31 @@
 
     - name: Cleanup OSPF prefix-lists
       oxlorg.opnsense.frr_ospf_prefix_list:
-        name: "{{ item }}"
+        name: "{{ item.n }}"
+        seq: "{{ item.s | default(omit) }}"
         state: 'absent'
       loop:
-        - 'ANSIBLE_TEST_1_1'
-        - 'ANSIBLE_TEST_1_2'
-        - 'ANSIBLE_TEST_2_1'
-        - 'ANSIBLE_TEST_3_1'
-        - 'ANSIBLE_TEST_4_1'
-        - 'ANSIBLE_TEST_4_2'
+        - {'n': 'ANSIBLE_TEST_1_1', 's': 20}
+        - {'n': 'ANSIBLE_TEST_1_2', 's': 12}
+        - {'n': 'ANSIBLE_TEST_1_2', 's': 13}
+        - {'n': 'ANSIBLE_TEST_2_1', 's': 50}
+        - {'n': 'ANSIBLE_TEST_3_1', 's': 10}
+        - {'n': 'ANSIBLE_TEST_4_1', 's': 10}
+        - {'n': 'ANSIBLE_TEST_4_2', 's': 10}
 
     - name: Cleanup OSPFv3 prefix-lists
       oxlorg.opnsense.frr_ospf3_prefix_list:
-        name: "{{ item }}"
+        name: "{{ item.n }}"
+        seq: "{{ item.s | default(omit) }}"
         state: 'absent'
       loop:
-        - 'ANSIBLE_TEST_1_1'
-        - 'ANSIBLE_TEST_1_2'
-        - 'ANSIBLE_TEST_2_1'
-        - 'ANSIBLE_TEST_3_1'
-        - 'ANSIBLE_TEST_4_1'
-        - 'ANSIBLE_TEST_4_2'
+        - {'n': 'ANSIBLE_TEST_1_1', 's': 20}
+        - {'n': 'ANSIBLE_TEST_1_2', 's': 12}
+        - {'n': 'ANSIBLE_TEST_1_2', 's': 13}
+        - {'n': 'ANSIBLE_TEST_2_1', 's': 50}
+        - {'n': 'ANSIBLE_TEST_3_1', 's': 10}
+        - {'n': 'ANSIBLE_TEST_4_1', 's': 10}
+        - {'n': 'ANSIBLE_TEST_4_2', 's': 10}
 
     - name: Cleanup FRR OSPF redistributions
       oxlorg.opnsense.frr_ospf_redistribution:
