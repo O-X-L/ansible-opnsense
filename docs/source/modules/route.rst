@@ -17,14 +17,23 @@ Static Routes
 
 **Service Docs**: `Routes <https://docs.opnsense.org/manual/routes.html>`_
 
-Gateway Groups
-==============
+Gateways
+========
 
 **TESTS**: `gateway <https://github.com/O-X-L/ansible-opnsense/blob/latest/tests/gateway.yml>`_
 
 **API Docs**: `Core - routings <https://docs.opnsense.org/development/api/core/routing.html>`_
 
 **Service Docs**: `routings <https://docs.opnsense.org/manual/gateways.html>`_
+
+Gateway Groups
+==============
+
+**TESTS**: `gateway_group <https://github.com/O-X-L/ansible-opnsense/blob/latest/tests/gateway_group.yml>`_
+
+**API Docs**: `Core - routings <https://docs.opnsense.org/development/api/core/routing.html>`_
+
+**Service Docs**: `Gateway Groups <https://docs.opnsense.org/manual/gateways.html#gateway-groups>`_
 
 Contribution
 ************
@@ -82,6 +91,25 @@ oxlorg.opnsense.gateway
     "loss_interval","integer","false","4","\-","Time interval before packets are treated as lost."
     "data_length","integer","false","0","\-","Size of ICMP packets to send."
     "match_fields","list of strings","false","['name', 'gateway']","\-","Fields that are used to match configured gateways with the running config - if any of those fields are changed, the module will think it's a new gateway, possible options: ['name', 'gateway', 'description']"
+    "reload","boolean","false","true","\-", .. include:: ../_include/param_reload.rst
+
+oxlorg.opnsense.gateway_group
+=============================
+
+..  csv-table:: Definition
+    :header: "Parameter", "Type", "Required", "Default", "Aliases", "Comment"
+    :widths: 15 10 10 10 10 45
+
+    "name","string","true","\-","n","Name of the gateway group"
+    "description","string","false","\-","desc","Optional description for the gateway group. Could be used as unique-identifier when set as only 'match_field'."
+    "trigger","string","false","down","\-","Trigger level that will mark the gateway group as down: 'down' (member down), 'downloss' (packet loss), 'downlatency' (high latency) or 'downlosslatency' (packet loss and high latency)."
+    "pool_opts","string","false","""","\-","Pool options: 'round-robin' or 'round-robin sticky-address'. Leave empty for the default behaviour."
+    "tier1","list of strings","false","[]","\-","Gateways to use in tier 1 of the group."
+    "tier2","list of strings","false","[]","\-","Gateways to use in tier 2 of the group."
+    "tier3","list of strings","false","[]","\-","Gateways to use in tier 3 of the group."
+    "tier4","list of strings","false","[]","\-","Gateways to use in tier 4 of the group."
+    "tier5","list of strings","false","[]","\-","Gateways to use in tier 5 of the group."
+    "match_fields","list of strings","false","['name']","\-","Fields that are used to match configured gateway groups with the running config - if any of those fields are changed, the module will think it's a new group, possible options: ['name', 'description']"
     "reload","boolean","false","true","\-", .. include:: ../_include/param_reload.rst
 
 ----
@@ -206,4 +234,46 @@ oxlorg.opnsense.gateway
         - name: Delete Gateway
           oxlorg.opnsense.gateway:
             name: 'Test_GW'
+            state: absent
+
+oxlorg.opnsense.gateway_group
+=============================
+
+.. code-block:: yaml
+
+    - hosts: firewalls
+      connection: local
+      gather_facts: false
+      module_defaults:
+        group/oxlorg.opnsense.all:
+          firewall: 'opnsense.template.opnsense.oxl.app'
+          api_credential_file: '/home/guy/.secret/opn.key'
+
+        oxlorg.opnsense.gateway_group:
+          match_fields: ['name']
+
+        oxlorg.opnsense.list:
+          target: 'gateway_group'
+
+      tasks:
+        - name: List Gateway Groups
+          oxlorg.opnsense.list:
+          register: existing_entries
+
+        - name: Add Gateway Group
+          oxlorg.opnsense.gateway_group:
+            name: 'FAILOVER'
+            tier1: ['WAN_GW', 'WAN2_GW']
+            tier2: ['LAN_GW']
+            trigger: 'down'
+
+        - name: Change Gateway Group
+          oxlorg.opnsense.gateway_group:
+            name: 'FAILOVER'
+            tier1: ['WAN_GW']
+            pool_opts: 'round-robin'
+
+        - name: Delete Gateway Group
+          oxlorg.opnsense.gateway_group:
+            name: 'FAILOVER'
             state: absent

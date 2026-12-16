@@ -110,6 +110,7 @@ action_groups:
   route:
     - oxlorg.opnsense.route
     - oxlorg.opnsense.gateway
+    - oxlorg.opnsense.gateway_group
   nat:
     - oxlorg.opnsense.nat_source
     - oxlorg.opnsense.nat_one_to_one
@@ -239,6 +240,7 @@ action_groups:
           - oxlorg.opnsense.nginx
           - oxlorg.opnsense.route
           - oxlorg.opnsense.gateway
+          - oxlorg.opnsense.gateway_group
           - oxlorg.opnsense.nat
           - oxlorg.opnsense.system
           - oxlorg.opnsense.ids
