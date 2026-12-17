@@ -51,6 +51,7 @@
         description: 'ANSIBLE_TEST_1_1'
         members:
           - '{{ if_lag }}'
+        primary_member: '{{ if_lag }}'
         lagghash: l2
       register: opn1
       failed_when: >
@@ -63,6 +64,7 @@
         description: 'ANSIBLE_TEST_1_1'
         members:
           - '{{ if_lag }}'
+        primary_member: '{{ if_lag }}'
         lagghash: l2
       register: opn2
       failed_when: >
