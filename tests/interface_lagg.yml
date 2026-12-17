@@ -51,6 +51,7 @@
         description: 'ANSIBLE_TEST_1_1'
         members:
           - '{{ if_lag }}'
+        primary_member: '{{ if_lag }}'
         lagghash: l2
       register: opn1
       failed_when: >
@@ -63,6 +64,7 @@
         description: 'ANSIBLE_TEST_1_1'
         members:
           - '{{ if_lag }}'
+        primary_member: '{{ if_lag }}'
         lagghash: l2
       register: opn2
       failed_when: >
@@ -212,6 +214,27 @@
       failed_when: >
         'data' not in opn3 or
         opn3.data | length != 1
+      when: not ansible_check_mode
+
+    - name: Changing to failover without a hash
+      oxlorg.opnsense.interface_lagg:
+        device: 'lagg0'
+        description: 'ANSIBLE_TEST_1_1'
+        members:
+          - '{{ if_lag }}'
+        proto: 'failover'
+      register: opn_failover
+      failed_when: opn_failover.failed or not opn_failover.changed
+
+    - name: Reapplying failover without a hash
+      oxlorg.opnsense.interface_lagg:
+        device: 'lagg0'
+        description: 'ANSIBLE_TEST_1_1'
+        members:
+          - '{{ if_lag }}'
+        proto: 'failover'
+      register: opn_failover_repeat
+      failed_when: opn_failover_repeat.failed or opn_failover_repeat.changed
       when: not ansible_check_mode
 
     - name: Cleanup
