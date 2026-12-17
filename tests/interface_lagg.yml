@@ -216,6 +216,27 @@
         opn3.data | length != 1
       when: not ansible_check_mode
 
+    - name: Changing to failover without a hash
+      oxlorg.opnsense.interface_lagg:
+        device: 'lagg0'
+        description: 'ANSIBLE_TEST_1_1'
+        members:
+          - '{{ if_lag }}'
+        proto: 'failover'
+      register: opn_failover
+      failed_when: opn_failover.failed or not opn_failover.changed
+
+    - name: Reapplying failover without a hash
+      oxlorg.opnsense.interface_lagg:
+        device: 'lagg0'
+        description: 'ANSIBLE_TEST_1_1'
+        members:
+          - '{{ if_lag }}'
+        proto: 'failover'
+      register: opn_failover_repeat
+      failed_when: opn_failover_repeat.failed or opn_failover_repeat.changed
+      when: not ansible_check_mode
+
     - name: Cleanup
       oxlorg.opnsense.interface_lagg:
         device: 'lagg0'

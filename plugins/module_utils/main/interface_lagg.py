@@ -54,6 +54,9 @@ class Lagg(BaseModule):
             if self.p['proto'] in ['lacp', 'loadbalance'] and is_unset(self.p['lagghash']):
                 self.m.fail_json("You need to provide a list of 'lagghash' to create a lagg!")
 
+            if 'lagghash' in self.p and self.p['lagghash'] is None:
+                self.p['lagghash'] = []
+
             # Compare the argument as serialized for the API's single-select field.
             primary_member = self.p.get('primary_member')
             if isinstance(primary_member, list):
