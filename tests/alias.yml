@@ -393,6 +393,35 @@
         opnurlauth.changed
       when: not ansible_check_mode
 
+    - name: Changing urltable auth
+      oxlorg.opnsense.alias:
+        name: 'ANSIBLE_TEST_1_2_URLTABLE1'
+        type: 'urltable'
+        updatefreq_days: 2
+        content: 'https://www.spamhaus.org/drop/drop.txt'
+        url_auth_type: 'Basic'
+        url_username: 'test'
+        url_password: 'test2'
+      register: opnurlauth
+      failed_when: >
+        opnurlauth.failed or
+        not opnurlauth.changed
+
+    - name: Changing urltable auth - nothing changed
+      oxlorg.opnsense.alias:
+        name: 'ANSIBLE_TEST_1_2_URLTABLE1'
+        type: 'urltable'
+        updatefreq_days: 2
+        content: 'https://www.spamhaus.org/drop/drop.txt'
+        url_auth_type: 'Basic'
+        url_username: 'test'
+        url_password: 'test2'
+      register: opnurlauth
+      failed_when: >
+        opnurlauth.failed or
+        opnurlauth.changed
+      when: not ansible_check_mode
+
     - name: Adding invalid urltable
       oxlorg.opnsense.alias:
         name: 'ANSIBLE_TEST_1_2_URLTABLE3'

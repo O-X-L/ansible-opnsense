@@ -28,6 +28,7 @@ class AliasTestdata(MockOPNsenseController):
     """
     Emulates the OPNsense firewall alias API (see: OPNsense/Firewall/Api/AliasController.php).
     * 'get' returns the whole alias model.
+    * 'set_item' only changes the provided fields.
     * 'del_item' refuses to delete aliases that are still referenced by another alias.
     """
 
@@ -41,18 +42,33 @@ class AliasTestdata(MockOPNsenseController):
     def commands(self) -> dict:
         return {
             'get': self._get,
+            'set_item': self._set,
             'del_item': self._del,
         }
 
     def route_kwargs(self, method) -> list:
         return {
             self._get: [],
+            self._set: ['uuid', 'data'],
             self._del: ['uuid'],
         }[method]
 
     def _get(self) -> dict:
         self.calls.append(('get', None))
         return {'alias': {'aliases': {'alias': deepcopy(self.state)}}}
+
+    def _set(self, uuid: str, data: dict) -> dict:
+        if uuid not in self.state:
+            return {'result': 'failed'}
+
+        alias = deepcopy(data['alias'])
+        self.calls.append(('set', alias['name']))
+        for field in ['type', 'authtype']:
+            alias[field] = {alias[field]: {'value': alias[field], 'selected': 1}}
+
+        alias['content'] = {c: {'value': c, 'selected': 1} for c in alias['content'].split('\n')}
+        self.state[uuid].update(alias)
+        return {'result': 'saved'}
 
     def _del(self, uuid: str) -> dict:
         if uuid not in self.state:
@@ -77,4 +93,4 @@ class AliasTestdata(MockOPNsenseController):
         return [e['name'] for e in self.state.values()]
 
     def mutations(self) -> list:
-        return [call for call in self.calls if call[0] in ['del']]
+        return [call for call in self.calls if call[0] in ['set', 'del']]

@@ -77,3 +77,53 @@ def test_alias_purge_referenced_alias_fails(mocker):
         _run_multi({'fail_process': True}, multi_purge=[{'name': 'ANSIBLE_TEST_4_1'}])
 
     assert testdata.names() == ['ANSIBLE_TEST_4_1', 'ANSIBLE_TEST_4_2']
+
+
+URL_ALIAS = {
+    'name': 'ANSIBLE_TEST_URL', 'content': ['https://test.oxlorg.net/list.txt'], 'updatefreq_days': '2',
+    'url_auth_type': 'Basic', 'url_username': 'test', 'url_password': '0123', 'state': 'present', 'reload': False,
+}
+
+
+def _run_single(params: dict) -> dict:
+    # pylint: disable=C0415
+    from ansible_collections.oxlorg.opnsense.plugins.module_utils.base.wrapper import module_wrapper
+    from ansible_collections.oxlorg.opnsense.plugins.module_utils.defaults.alias import ALIAS_MOD_ARGS
+
+    module = MockAnsibleModule()
+    module.params.update({k: v.get('default') for k, v in ALIAS_MOD_ARGS.items()})
+    module.params.update(params)
+    result = {'changed': False, 'diff': {'before': {}, 'after': {}}}
+    module_wrapper(Alias(module=module, result=result))
+    return result
+
+
+def _mock_url_alias(mocker, type_: str) -> AliasTestdata:
+    return _mock(mocker, entries=[{
+        **alias_entry('ANSIBLE_TEST_URL', ['https://test.oxlorg.net/list.txt'], type_),
+        'updatefreq': '2',
+        'authtype': {'': {'value': 'None', 'selected': 0}, 'Basic': {'value': 'Basic', 'selected': 1}},
+        'username': 'test',
+        'password': '0123',
+    }])
+
+
+@pytest.mark.parametrize('type_', ['urltable', 'urljson'])
+@pytest.mark.parametrize('change', [{'url_auth_type': 'Bearer'}, {'url_username': 'new'}, {'url_password': '123'}])
+def test_alias_url_auth_changed(mocker, type_, change):
+    testdata = _mock_url_alias(mocker, type_)
+    params = {**URL_ALIAS, 'type': type_, **change}
+
+    assert _run_single(params)['changed']
+    assert testdata.mutations() == [('set', 'ANSIBLE_TEST_URL')]
+
+    # the changed value has to be saved
+    assert not _run_single(params)['changed']
+
+
+@pytest.mark.parametrize('type_', ['urltable', 'urljson'])
+def test_alias_url_auth_unchanged(mocker, type_):
+    testdata = _mock_url_alias(mocker, type_)
+
+    assert not _run_single({**URL_ALIAS, 'type': type_})['changed']
+    assert testdata.mutations() == []

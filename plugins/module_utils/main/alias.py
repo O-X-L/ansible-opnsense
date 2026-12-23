@@ -34,6 +34,7 @@ class Alias(BaseModule):
         'updatefreq_days', 'interface', 'path_expression', 'expire',
         'url_auth_type', 'url_username', 'url_password',
     ])
+    FIELDS_URL_AUTH = ['url_auth_type', 'url_username', 'url_password']
     FIELDS_DIFF_NO_LOG = ['url_password']
     FIELDS_TRANSLATE = {
         'statistics': 'counters',
@@ -68,11 +69,11 @@ class Alias(BaseModule):
 
     def check(self) -> None:
         if self.p['type'] == 'urltable':
-            self.FIELDS_CHANGE = self.FIELDS_CHANGE + ['updatefreq_days']
+            self.FIELDS_CHANGE = self.FIELDS_CHANGE + ['updatefreq_days'] + self.FIELDS_URL_AUTH
             self.p['updatefreq_days'] = build_updatefreq(self.p['updatefreq_days'], default=True)
 
         elif self.p['type'] == 'urljson':
-            self.FIELDS_CHANGE = self.FIELDS_CHANGE + ['updatefreq_days', 'path_expression']
+            self.FIELDS_CHANGE = self.FIELDS_CHANGE + ['updatefreq_days', 'path_expression'] + self.FIELDS_URL_AUTH
             self.p['updatefreq_days'] = build_updatefreq(self.p['updatefreq_days'], default=True)
 
         elif self.p['type'] == 'dynipv6host':
@@ -118,6 +119,9 @@ class Alias(BaseModule):
 
         if simple['type'] in ['urltable', 'urljson']:
             simple['updatefreq_days'] = build_updatefreq(alias['updatefreq'], default=False)
+            # numeric values would lose their leading zeros
+            simple['url_username'] = alias['username']
+            simple['url_password'] = alias['password']
 
         return simple
 
