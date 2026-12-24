@@ -1,11 +1,14 @@
 from types import SimpleNamespace
 
+import pytest
+
 from ansible_collections.oxlorg.opnsense.plugins.module_utils.main.alias import Alias
 from ansible_collections.oxlorg.opnsense.plugins.module_utils.main.rule import Rule
 from ansible_collections.oxlorg.opnsense.plugins.modules.alias_multi import \
     MultiCallbacks as AliasMultiCallbacks
 from ansible_collections.oxlorg.opnsense.plugins.modules.rule_multi import \
     MultiCallbacks as RuleMultiCallbacks
+from ansible_collections.oxlorg.opnsense.plugins.module_utils.test.mock_pytest import MockAnsibleModule
 
 
 def test_alias_build_request_uses_cached_category_selection():
@@ -98,3 +101,18 @@ def test_rule_multi_callbacks_cache_categories():
     assert cache['categories'] == {'cat-1': {'value': 'VPN'}}
     assert entry.existing_entries == cache['main']
     assert entry.existing_categories == cache['categories']
+
+
+@pytest.mark.parametrize('obj, callbacks', [
+    (Alias, AliasMultiCallbacks),
+    (Rule, RuleMultiCallbacks),
+])
+def test_multi_callbacks_read_categories_from_existing_entries(mocker, obj, callbacks):
+    categories = {'uuid-ops': {'value': 'Ops', 'selected': 0}}
+    module = MockAnsibleModule()
+    module.params['match_fields'] = ['description']
+    meta_entry = obj(module=module, result={'diff': {}}, session=mocker.Mock())
+    mocker.patch.object(meta_entry, 'search', return_value={'uuid-1': {'name': 'test', 'categories': categories}})
+    mocker.patch.object(meta_entry, 'simplify_existing', side_effect=lambda entry: entry)
+
+    assert callbacks.get_existing(meta_entry)['categories'] == categories

@@ -37,6 +37,7 @@ class MultiCallbacks(MultiModuleCallbacks):
     @staticmethod
     def get_existing(meta_entry: Rule) -> dict:
         existing_raw = meta_entry.search(match_fields=meta_entry.p['match_fields'])
+        meta_entry.existing_entries = existing_raw
         return {
             'main': get_simple_existing(
                 entries=existing_raw,
