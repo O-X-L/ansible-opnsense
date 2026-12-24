@@ -63,10 +63,10 @@ def format_int(data: (int, str)) -> (int, str, None):
     return data
 
 
-def sort_param_lists(params: dict) -> None:
-    """In-place sorts list values within a parameters dictionary."""
+def sort_param_lists(params: dict, ordered: list = None) -> None:
+    """In-place sorts list values within a parameters dictionary, except the 'ordered' ones."""
     for k in params:
-        if isinstance(params[k], list):
+        if isinstance(params[k], list) and k not in (ordered or []):
             try:
                 params[k].sort()
 
