@@ -22,14 +22,12 @@ class SubnetV4(BaseModule):
     API_CONT_REL = 'service'
     FIELDS_ALL = [
         'subnet', 'description', 'pools', 'auto_options', 'next_server',
-    ]
-    FIELDS_CHANGE = FIELDS_ALL.copy()
-    FIELDS_CHANGE.extend([
-        'gateway', 'dns', 'domain_search', 'ntp_servers', 'time_servers', 'auto_options', 'v6_only_preferred',
+        'gateway', 'dns', 'domain_search', 'ntp_servers', 'time_servers', 'v6_only_preferred',
         'routes', 'domain', 'tftp_server', 'tftp_file',
-    ])
+    ]
+    FIELDS_CHANGE = FIELDS_ALL
     FIELDS_TYPING = {
-        'list': ['gateway', 'dns', 'domain_search', 'ntp_servers', 'time_servers'],  # 'pools',
+        'list_ordered': ['gateway', 'dns', 'domain_search', 'ntp_servers', 'time_servers'],  # 'pools',
         'bool': ['auto_options'],
         'int': ['v6_only_preferred'],
     }
@@ -88,13 +86,15 @@ class SubnetV4(BaseModule):
             opts = entry[self.API_ATTR_OPTIONS]
             return {
                 **simple,
-                'dns': get_selected_list(opts[self.FIELDS_TRANSLATE_SPECIAL['dns']], remove_empty=True),
-                'domain_search': get_selected_list(opts['domain_search'], remove_empty=True),
-                'gateway': get_selected_list(opts[self.FIELDS_TRANSLATE_SPECIAL['gateway']], remove_empty=True),
+                'dns': get_selected_list(opts[self.FIELDS_TRANSLATE_SPECIAL['dns']], remove_empty=True, sort=False),
+                'domain_search': get_selected_list(opts['domain_search'], remove_empty=True, sort=False),
+                'gateway': get_selected_list(
+                    opts[self.FIELDS_TRANSLATE_SPECIAL['gateway']], remove_empty=True, sort=False,
+                ),
                 'routes': opts[self.FIELDS_TRANSLATE_SPECIAL['routes']],
                 'domain': opts[self.FIELDS_TRANSLATE_SPECIAL['domain']],
-                'ntp_servers': get_selected_list(opts['ntp_servers'], remove_empty=True),
-                'time_servers': get_selected_list(opts['time_servers'], remove_empty=True),
+                'ntp_servers': get_selected_list(opts['ntp_servers'], remove_empty=True, sort=False),
+                'time_servers': get_selected_list(opts['time_servers'], remove_empty=True, sort=False),
                 'tftp_server': opts[self.FIELDS_TRANSLATE_SPECIAL['tftp_server']],
                 'tftp_file': opts[self.FIELDS_TRANSLATE_SPECIAL['tftp_file']],
                 'v6_only_preferred': opts['v6_only_preferred'],

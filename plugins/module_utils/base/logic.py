@@ -323,8 +323,8 @@ class BaseLogic:
 
     def _base_update(self, enable_switch: bool = True) -> dict:
         self._set_existing()
-        sort_param_lists(self.p)
-        sort_param_lists(self.e)
+        sort_param_lists(self.p, ordered=self._ordered_fields)
+        sort_param_lists(self.e, ordered=self._ordered_fields)
 
         # checking if changed
         for field in self.FIELDS_CHANGE:
@@ -542,7 +542,8 @@ class BaseLogic:
 
             if isinstance(diff[field], list):
                 try:
-                    diff[field].sort()
+                    if field not in self._ordered_fields:
+                        diff[field].sort()
 
                 except TypeError:
                     raise exit_bug(f"Field not defined as 'select_opt_list' type: {diff[field]}")
@@ -763,6 +764,10 @@ class BaseLogic:
             bool_invert=bool_invert,
             optional=optional,
         )
+
+    @property
+    def _ordered_fields(self) -> list:
+        return getattr(self, self.ATTR_TYPING, {}).get('list_ordered', [])
 
     @property
     def field_pk(self) -> str:

@@ -106,14 +106,17 @@ def get_selected_multi(data: (dict, list), get_value: bool = False) -> list:
     return selected_values
 
 
-def get_selected_list(data: dict, remove_empty: bool = False, get_value: bool = False) -> list:
+def get_selected_list(
+        data: dict, remove_empty: bool = False, get_value: bool = False, sort: bool = True,
+) -> list:
     """
-        Parses complex selection structures into a clean, sorted list.
+        Parses complex selection structures into a clean list.
 
         :param data: Input selection data.
         :param remove_empty: If True, strips None/empty strings from the final list.
         :param get_value: If True, uses the 'value' field instead of keys.
-        :return: A sorted list of selected identifiers or values.
+        :param sort: If False, keeps the order in which the API returned the entries.
+        :return: A list of selected identifiers or values.
     """
     if isinstance(data, list):
         if len(data) == 0:
@@ -138,7 +141,9 @@ def get_selected_list(data: dict, remove_empty: bool = False, get_value: bool = 
     if 'System: Deny config write' in selected:
         raise exit_bug(f"TEST: {data}")
 
-    selected.sort()
+    if sort:
+        selected.sort()
+
     return selected
 
 
@@ -323,6 +328,9 @@ class SimplifyTranslate:
 
                 elif type_key == 'list':
                     existing[f] = get_selected_list(data=existing[f], remove_empty=True, get_value=False)
+
+                elif type_key == 'list_ordered':
+                    existing[f] = get_selected_list(data=existing[f], remove_empty=True, sort=False)
 
                 elif type_key == 'list_value':
                     existing[f] = get_selected_list(data=existing[f], remove_empty=True, get_value=True)
