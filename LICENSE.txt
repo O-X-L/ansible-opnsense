@@ -622,7 +622,7 @@ copy of the Program in return for a fee.
 
 
     Ansible Collection to manage OPNsense firewalls using its API.
-    Copyright (C) 2025 OXL IT Services
+    Copyright (C) 2027 Pascal Rath
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -638,4 +638,3 @@ copy of the Program in return for a fee.
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
     E-Mail: contact+opnsense@OXL.at
-    Web: https://www.OXL.at

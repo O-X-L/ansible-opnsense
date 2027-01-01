@@ -3,7 +3,7 @@ from datetime import datetime
 # pylint: disable=W0622
 
 project = 'Ansible Collection - OPNsense'
-author = 'OXL IT Services'
+author = 'Pascal Rath'
 copyright = f'{datetime.now().year}, {author}'
 extensions = ['sphinx_immaterial', 'myst_parser']
 templates_path = ['_templates']
@@ -76,23 +76,17 @@ html_theme_options = {
         },
     ],
     "version_dropdown": True,
-    "version_info": [
-        {
-            "version": "https://www.O-X-L.com",
-            "title": "About OXL",
-            "aliases": [],
-        },
-    ],
+    "version_info": [],
     "social": [
-        {
-            "icon": "fontawesome/solid/globe",
-            "link": "https://www.O-X-L.com",
-            "name": "About OXL",
-        },
         {
             "icon": "fontawesome/brands/github",
             "link": "https://github.com/O-X-L",
-            "name": "OXL on GitHub",
+            "name": "GitHub",
+        },
+        {
+            "icon": "fontawesome/brands/git-alt",
+            "link": "https://codeberg.org/OXL",
+            "name": "Codeberg",
         },
     ],
 }
