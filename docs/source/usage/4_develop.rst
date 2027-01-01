@@ -130,6 +130,9 @@ There are some required attributes:
           # select with multiple-choice
           'list': ['as_path_list', 'prefix_list', 'community_list'],
 
+          # list or select with multiple-choice where the order of the values matters
+          'list_ordered': ['dns_servers'],
+
           # select with multiple-choice but get the 'pretty-value'
           'list_value': ['member'],
 
