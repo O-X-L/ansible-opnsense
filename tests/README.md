@@ -132,13 +132,3 @@ bash scripts/test.sh
 >   3: path to local collection - set to '0' to clone from github
 >   4: path to virtual environment (optional)
 ```
-
-----
-
-## Automatic tests
-
-The tests are run automatically using the [OXL infrastructure](https://github.com/O-X-L/ansible-role-oxl-cicd)!
-
-It is based on [some bash scripts](https://github.com/O-X-L/ansible-role-oxl-cicd/blob/latest/templates/usr/local/bin/cicd/collection_test.sh.j2) and systemd timers.
-
-Logs for those functional tests can be found here: [Short](https://badges.oss.oxl.app/log/collection_oxlorg.opnsense_test_short.log), [Full](https://badges.oss.oxl.app/log/collection_oxlorg.opnsense_test.log)

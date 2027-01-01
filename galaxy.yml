@@ -5,7 +5,7 @@ name: 'opnsense'
 version: 26.7.11
 readme: 'README.md'
 authors:
-  - 'OXL IT Services <contact+opnsense@OXL.at>'
+  - 'Pascal Rath <contact+opnsense@OXL.at>'
 description: "Ansible Collection to manage OPNsense firewalls using its API"
 license_file: 'LICENSE.txt'
 tags:
@@ -19,7 +19,7 @@ tags:
 dependencies: {}
 repository: 'https://github.com/O-X-L/ansible-opnsense'
 documentation: 'https://ansible-opnsense.oxl.app'
-homepage: 'https://www.OXL.at'
+homepage: 'https://github.com/O-X-L/ansible-opnsense'
 issues: 'https://github.com/O-X-L/ansible-opnsense/issues'
 build_ignore: [
   '*_pytest.py', '*_testdata.py', '*pytest_cache', '*/_tmpl.py',

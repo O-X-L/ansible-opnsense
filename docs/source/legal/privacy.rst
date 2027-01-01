@@ -9,27 +9,4 @@ Privacy Policy
 Data Privacy Policy
 *******************
 
-See: `www.OXL.app/privacy <https://www.oxl.app/privacy>`_
-
-----
-
-Cookies 🍪
-**********
-
-* **sec_\***
-
-  The cookie with the prefix "sec\\_" is used to detect abuse by bots
-
-* **srv**
-
-  A cookie to persist your session on one web-server (*load balancing*)
-
-
-----
-
-Local Storage
-*************
-
-* **/.__palette**: Dark/Light Mode Switch
-
-* **feedback-\***: Status of Feedback-Buttons
+See: `GitHub <https://github.com/O-X-L/web_legal/blob/latest/Privacy.md>`_, `Codeberg <https://codeberg.org/OXL/web_legal/src/branch/latest/Privacy.md>`_
