@@ -39,6 +39,7 @@ class MultiCallbacks(MultiModuleCallbacks):
     @staticmethod
     def get_existing(meta_entry: Alias) -> dict:
         existing_raw = meta_entry.search()
+        meta_entry.existing_entries = existing_raw
         return {
             'main': filter_builtin_alias(
                 get_simple_existing(
